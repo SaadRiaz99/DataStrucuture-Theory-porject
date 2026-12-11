@@ -433,10 +433,9 @@ class SmartTextEditorApp:
         if not pattern:
             return
 
-        from datastructureprojecttheory.algorithms.search import build_lps, explain_kmp, kmp_search_trace
+        from datastructureprojecttheory.algorithms.search import explain_kmp, kmp_search_trace
 
         text_content = self.document.text
-        lps = build_lps(pattern, case_sensitive=False)
         matches, trace = kmp_search_trace(text_content, pattern, case_sensitive=False)
 
         lines = []

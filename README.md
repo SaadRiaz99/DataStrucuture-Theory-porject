@@ -1,145 +1,94 @@
-# Smart Text Editor
+﻿# Smart Text Editor
 
-![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python&logoColor=white)
-![Package](https://img.shields.io/badge/Package-datastructureprojecttheory-blue)
-![Status](https://img.shields.io/badge/Status-Prototype-yellow)
+A Python desktop text editor built for a Data Structures theory project. It demonstrates how core data structures and algorithms can power practical editor features.
 
-A Python project for building a data-structures-powered desktop text editor. The goal is to turn core concepts such as stacks, queues, linked lists, hash maps, tries, and string-search algorithms into practical text-editing features.
+## Features
 
-> **Current project status:** this repository is an initial Python package scaffold. It currently contains a simple `main()` entry point and does not yet include a graphical text editor or custom data structures.
+- Create, open, edit, and save text files (Tkinter GUI)
+- Undo / Redo using a **Stack**
+- Clipboard history using a **Queue** (bounded)
+- Snapshot history using a **Doubly Linked List**
+- Word/character frequency analysis using a **Hash Map** (`Counter`)
+- Prefix autocomplete suggestions using a **Trie**
+- Find and Replace using the **KMP** string-search algorithm
+- Document statistics (characters, words, lines, unique words)
 
-## Planned Features
-
-- Create, open, edit, and save text documents
-- Undo and redo using stack-based history
-- Clipboard history using a queue
-- Find and replace with custom string-search algorithms
-- Word frequency analysis with a hash map
-- Prefix suggestions using a trie
-- Basic formatting, font controls, and document statistics
-- Keyboard-friendly desktop interface
-
-## Current Project Structure
+## Project Structure
 
 ```text
 Datastructureprojecttheory/
+|-- docs/
+|   `-- documentation.html          # Project documentation
 |-- src/
 |   `-- datastructureprojecttheory/
-|       |-- __init__.py
-|       `-- main entry point
-|-- .python-version
+|       |-- __init__.py             # Package entry point
+|       |-- __main__.py             # Module runner
+|       |-- algorithms/
+|       |   |-- __init__.py
+|       |   `-- search.py            # KMP search and replace
+|       |-- data_structures/
+|       |   |-- __init__.py
+|       |   |-- stack.py             # Stack (undo/redo)
+|       |   |-- queue.py             # Queue (clipboard history)
+|       |   |-- doubly_linked_list.py# Doubly linked list (snapshots)
+|       |   |-- trie.py              # Trie (autocomplete)
+|       |   `-- frequency_map.py     # Hash-map frequency analysis
+|       |-- editor/
+|       |   |-- __init__.py
+|       |   `-- document.py          # Document model / editor logic
+|       `-- ui/
+|           |-- __init__.py
+|           `-- app.py              # Tkinter desktop UI
 |-- .gitignore
+|-- .python-version
 |-- pyproject.toml
 `-- README.md
 ```
 
 ## Requirements
 
-- Python 3.14 or later
-- [uv](https://docs.astral.sh/uv/) package manager (recommended)
+- Python 3.14+ (standard library Tkinter required)
 - Windows, Linux, or macOS
 
-## Getting Started
+## How to Run
 
-### 1. Clone the Repository
+### Run from source (Python)
 
 ```bash
-git clone https://github.com/your-username/Datastructureprojecttheory.git
-cd Datastructureprojecttheory
+python -c "import sys; sys.path.insert(0,'src'); from datastructureprojecttheory import main; main()"
 ```
 
-Replace the example URL with the actual repository URL.
+### Run as a module
 
-### 2. Run with uv
+```bash
+# Windows PowerShell
+$env:PYTHONPATH="src"; python -m datastructureprojecttheory
+
+# Linux/macOS
+PYTHONPATH=src python -m datastructureprojecttheory
+```
+
+### Run with uv (if installed)
 
 ```bash
 uv run datastructureprojecttheory
 ```
 
-The current program prints:
+## Data Structures & Algorithms
 
-```text
-Hello from datastructureprojecttheory!
-```
+| Data structure / algorithm | Used for | Complexity (key ops) |
+|---|---|---|
+| Stack | Undo / redo history | Push/Pop/Peek: O(1) |
+| Queue | Clipboard history | Enqueue/Dequeue: O(1) |
+| Doubly linked list | Snapshot navigation | Append/adjacent traversal: O(1) |
+| Hash map (`Counter`) | Word/character frequency | Insert/lookup: O(1) avg |
+| Trie | Prefix autocomplete | Insert/search/prefix: O(L) |
+| KMP | Find / replace | O(N + M) |
 
-### 3. Run with Python
+## Documentation
 
-```bash
-python -c "from src.datastructureprojecttheory import main; main()"
-```
-
-## Development
-
-Install project dependencies and run the package with:
-
-```bash
-uv sync
-uv run datastructureprojecttheory
-```
-
-The project configuration is in `pyproject.toml`. The package entry point is defined by the `datastructureprojecttheory` script and calls `main()` from `src/datastructureprojecttheory/__init__.py`.
-
-## Data Structures and Algorithms
-
-The table below describes the intended implementation plan.
-
-| Data structure / algorithm | Intended use |
-|---|---|
-| Stack | Undo and redo history |
-| Queue | Clipboard history |
-| Doubly linked list | Navigation between document states |
-| Dynamic array | Text and line storage |
-| Hash map | Word and character frequency analysis |
-| Trie | Prefix search and word suggestions |
-| KMP / other string matching | Find and replace operations |
-| Tree | Logical document structure |
-
-## Complexity Targets
-
-| Operation | Target complexity |
-|---|---|
-| Stack push, pop, and peek | O(1) |
-| Queue enqueue and dequeue | O(1) |
-| Hash-map insertion and average lookup | O(1) average |
-| Trie prefix traversal | O(L) for a prefix of length `L` |
-| KMP search | O(N + M) |
-| Doubly linked-list adjacent navigation | O(1) |
-
-Actual complexity may differ because of document copying and user-interface updates.
-
-## Roadmap
-
-- [ ] Implement custom stack and queue classes
-- [ ] Add undo and redo
-- [ ] Add clipboard history
-- [ ] Implement a doubly linked list
-- [ ] Implement word-frequency analysis
-- [ ] Implement a trie
-- [ ] Add find and replace
-- [ ] Build a Tkinter or CustomTkinter interface
-- [ ] Add unit tests
-- [ ] Package and document the application
-
-## Testing
-
-Testing tools will be added as the implementation grows. Once tests are added, run them with:
-
-```bash
-uv run pytest
-```
-
-## Contributing
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Keep data-structure implementations separate from user-interface code.
-4. Add focused tests for new behavior.
-5. Open a pull request with a clear description.
+Open `docs/documentation.html` in a browser for full project documentation (modules, usage guide, complexity, and design notes).
 
 ## Author
 
 Saad Bin Riaz
-
-## License
-
-This project is intended for educational and learning purposes. License details should be added to a dedicated `LICENSE` file before distribution.

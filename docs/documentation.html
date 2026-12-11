@@ -1,0 +1,447 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Text Editor - Project Documentation</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --accent: #2563eb;
+      --accent-soft: #e8f0ff;
+      --border: #dbe3ee;
+      --code-bg: #f3f4f6;
+      --good: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 180px);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 28px 22px;
+      box-shadow: 0 6px 18px rgba(31, 41, 55, 0.06);
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: #0f172a; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 1.02rem; }
+    .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      font-size: 0.86rem;
+      border: 1px solid #d6e4ff;
+    }
+    nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+    nav h2 { margin: 0 0 10px; font-size: 1rem; }
+    nav ul { margin: 0; padding-left: 20px; columns: 2; column-gap: 30px; }
+    nav li { margin: 4px 0; }
+    nav a { color: var(--accent); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(31, 41, 55, 0.04);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.35rem; color: #0f172a; }
+    h3 { margin: 18px 0 8px; font-size: 1.05rem; color: #1e3a5f; }
+    p { margin: 10px 0; }
+    ul, ol { margin: 8px 0 10px; padding-left: 22px; }
+    li { margin: 5px 0; }
+    code {
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+    pre {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    pre code { background: transparent; padding: 0; color: inherit; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: #f8fafc; color: #334155; }
+    .note {
+      background: #f8fbff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin: 12px 0;
+      color: #334155;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fbfdff;
+    }
+    .card h3 { margin-top: 0; }
+    .small { color: var(--muted); font-size: 0.92rem; }
+    footer { text-align: center; color: var(--muted); margin-top: 26px; font-size: 0.9rem; }
+    @media (max-width: 700px) { nav ul { columns: 1; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Smart Text Editor</h1>
+      <p class="subtitle">A data-structures-powered desktop text editor built with Python and Tkinter.</p>
+      <div class="meta">
+        <span class="pill">Python 3.14+</span>
+        <span class="pill">Tkinter GUI</span>
+        <span class="pill">Data Structures Project</span>
+        <span class="pill">Author: Saad Bin Riaz</span>
+      </div>
+    </header>
+
+    <nav>
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#overview">1. Project Overview</a></li>
+        <li><a href="#features">2. Features</a></li>
+        <li><a href="#structure">3. Directory Structure</a></li>
+        <li><a href="#data-structures">4. Data Structures Used</a></li>
+        <li><a href="#algorithms">5. Algorithms</a></li>
+        <li><a href="#modules">6. Module Documentation</a></li>
+        <li><a href="#how-to-run">7. How to Run</a></li>
+        <li><a href="#usage">8. User Guide</a></li>
+        <li><a href="#complexity">9. Complexity Analysis</a></li>
+        <li><a href="#testing">10. Testing</a></li>
+        <li><a href="#limitations">11. Limitations &amp; Future Work</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview">
+      <h2>1. Project Overview</h2>
+      <p>
+        <strong>Smart Text Editor</strong> is a desktop text editor developed as a Data Structures theory project.
+        The main goal is to apply core data structures and algorithms to real text-editing problems such as
+        undo/redo, clipboard history, document navigation, word analysis, autocomplete suggestions, and fast
+        text search.
+      </p>
+      <p>
+        The application is written in Python and uses Tkinter for the graphical user interface. The project is
+        organized as a Python package so the editor logic and data structures remain separate from the UI.
+      </p>
+      <div class="note">
+        <strong>Educational focus:</strong> Each major feature is backed by an explicit data structure implementation
+        (Stack, Queue, Doubly Linked List, Trie, Hash Map) or algorithm (KMP string search).
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>2. Features</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>File Operations</h3>
+          <ul>
+            <li>Create a new document</li>
+            <li>Open <code>.txt</code>, <code>.md</code>, or any text file</li>
+            <li>Save and Save As</li>
+            <li>Unsaved-changes prompt on exit</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Editing</h3>
+          <ul>
+            <li>Type and edit text</li>
+            <li>Cut, Copy, Paste</li>
+            <li>Undo and Redo (stack-based)</li>
+            <li>Clipboard history (queue-based)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Search &amp; Replace</h3>
+          <ul>
+            <li>Find text with match highlighting</li>
+            <li>Replace one or replace all</li>
+            <li>Case-sensitive option</li>
+            <li>KMP algorithm for pattern matching</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Analysis &amp; Tools</h3>
+          <ul>
+            <li>Word and character statistics</li>
+            <li>Top word frequencies (hash map)</li>
+            <li>Prefix autocomplete suggestions (trie)</li>
+            <li>Snapshot history (doubly linked list)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2>3. Directory Structure</h2>
+      <pre><code>Datastructureprojecttheory/
+|-- docs/
+|   `-- documentation.html          # Project documentation (this file)
+|-- src/
+|   `-- datastructureprojecttheory/
+|       |-- __init__.py             # Package entry point (main)
+|       |-- __main__.py             # Enables: python -m datastructureprojecttheory
+|       |-- algorithms/
+|       |   |-- __init__.py
+|       |   `-- search.py            # KMP search and replace utilities
+|       |-- data_structures/
+|       |   |-- __init__.py
+|       |   |-- stack.py             # Stack (undo/redo)
+|       |   |-- queue.py             # Queue (clipboard history)
+|       |   |-- doubly_linked_list.py# Doubly linked list (snapshots)
+|       |   |-- trie.py              # Trie (autocomplete)
+|       |   `-- frequency_map.py     # Hash-map based word/char frequency
+|       |-- editor/
+|       |   |-- __init__.py
+|       |   `-- document.py          # Document model and editor logic
+|       `-- ui/
+|           |-- __init__.py
+|           `-- app.py              # Tkinter desktop interface
+|-- .gitignore
+|-- .python-version
+|-- pyproject.toml
+|-- README.md
+`-- uv.lock (optional)</code></pre>
+      <p class="small">This structure separates concerns: data structures, algorithms, editor logic, and UI are kept in their own modules.</p>
+    </section>
+
+    <section id="data-structures">
+      <h2>4. Data Structures Used</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Data Structure</th>
+            <th>Implementation</th>
+            <th>Used For</th>
+            <th>Why it fits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Stack</strong></td>
+            <td><code>data_structures/stack.py</code></td>
+            <td>Undo and Redo history</td>
+            <td>LIFO behavior matches "undo the most recent action first". Two stacks are used: one for undo, one for redo.</td>
+          </tr>
+          <tr>
+            <td><strong>Queue</strong></td>
+            <td><code>data_structures/queue.py</code></td>
+            <td>Clipboard history</td>
+            <td>FIFO keeps copied items in order. A max size drops the oldest entry when full.</td>
+          </tr>
+          <tr>
+            <td><strong>Doubly Linked List</strong></td>
+            <td><code>data_structures/doubly_linked_list.py</code></td>
+            <td>Saved document snapshots</td>
+            <td>Supports forward and backward traversal of document states.</td>
+          </tr>
+          <tr>
+            <td><strong>Hash Map</strong></td>
+            <td><code>data_structures/frequency_map.py</code></td>
+            <td>Word and character frequency analysis</td>
+            <td>Provides fast counting and lookup (via Python <code>dict</code>/<code>Counter</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Trie</strong></td>
+            <td><code>data_structures/trie.py</code></td>
+            <td>Prefix-based word suggestions</td>
+            <td>Efficient prefix traversal for autocomplete suggestions.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="algorithms">
+      <h2>5. Algorithms</h2>
+      <h3>KMP (Knuth-Morris-Pratt) String Search</h3>
+      <p>
+        The editor uses KMP for find/replace operations. KMP avoids re-checking characters after a mismatch by
+        using a precomputed LPS (Longest Prefix Suffix) array.
+      </p>
+      <ul>
+        <li><strong>File:</strong> <code>algorithms/search.py</code></li>
+        <li><strong>Functions:</strong> <code>kmp_search()</code>, <code>find_all()</code>, <code>replace_text()</code></li>
+        <li><strong>Time complexity:</strong> O(N + M), where N is text length and M is pattern length.</li>
+      </ul>
+    </section>
+
+    <section id="modules">
+      <h2>6. Module Documentation</h2>
+
+      <h3><code>data_structures/stack.py</code></h3>
+      <p>Implements a generic <code>Stack[T]</code> with <code>push</code>, <code>pop</code>, <code>peek</code>, <code>is_empty</code>, <code>size</code>, <code>clear</code>, and <code>items</code>.</p>
+
+      <h3><code>data_structures/queue.py</code></h3>
+      <p>Implements a generic <code>Queue[T]</code> with optional <code>max_size</code>. When full, <code>enqueue()</code> drops the oldest item and returns it.</p>
+
+      <h3><code>data_structures/doubly_linked_list.py</code></h3>
+      <p>Implements <code>Node[T]</code> and <code>DoublyLinkedList[T]</code> with <code>append</code>, <code>prepend</code>, <code>remove</code>, <code>forward</code>, and <code>backward</code> traversal.</p>
+
+      <h3><code>data_structures/trie.py</code></h3>
+      <p>Implements a <code>Trie</code> for word insertion, exact search, prefix checks, and suggestion retrieval ordered by frequency.</p>
+
+      <h3><code>data_structures/frequency_map.py</code></h3>
+      <p>Implements <code>FrequencyMap</code> which analyzes text and provides top words/characters and totals using hash-map counters.</p>
+
+      <h3><code>algorithms/search.py</code></h3>
+      <p>Provides KMP-based search and a replace utility that returns the new text and replacement count.</p>
+
+      <h3><code>editor/document.py</code></h3>
+      <p>
+        The core logic layer. <code>EditorDocument</code> manages text state, cursor position, undo/redo stacks,
+        clipboard queue, snapshot list, frequency analysis, trie suggestions, search/replace, and file load/save.
+      </p>
+
+      <h3><code>ui/app.py</code></h3>
+      <p>
+        The Tkinter GUI. <code>SmartTextEditorApp</code> builds menus, toolbar, editor area, and status bar, and connects
+        user actions to the <code>EditorDocument</code> methods.
+      </p>
+
+      <h3><code>__init__.py</code> / <code>__main__.py</code></h3>
+      <p>Expose the <code>main()</code> entry point and allow running the package as a module.</p>
+    </section>
+
+    <section id="how-to-run">
+      <h2>7. How to Run</h2>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Python 3.14+ (project is configured for 3.14; it may also run on newer 3.x versions with Tkinter available)</li>
+        <li>Tkinter (included with standard Python on Windows)</li>
+      </ul>
+
+      <h3>Option A: Run with Python (source)</h3>
+      <pre><code>python -c "import sys; sys.path.insert(0,'src'); from datastructureprojecttheory import main; main()"</code></pre>
+
+      <h3>Option B: Run as a module (from project root)</h3>
+      <pre><code>set PYTHONPATH=src
+python -m datastructureprojecttheory</code></pre>
+
+      <h3>Option C: Run with uv (if installed)</h3>
+      <pre><code>uv run datastructureprojecttheory</code></pre>
+
+      <p class="note">On Windows PowerShell, use <code>$env:PYTHONPATH="src"</code> before the module command.</p>
+    </section>
+
+    <section id="usage">
+      <h2>8. User Guide</h2>
+      <table>
+        <thead>
+          <tr><th>Action</th><th>Menu / Shortcut</th><th>What happens</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>New file</td><td>File &gt; New / <code>Ctrl+N</code></td><td>Clears the editor (prompts if unsaved).</td></tr>
+          <tr><td>Open file</td><td>File &gt; Open / <code>Ctrl+O</code></td><td>Loads a text file from disk.</td></tr>
+          <tr><td>Save / Save As</td><td>File &gt; Save / <code>Ctrl+S</code></td><td>Saves current text to disk.</td></tr>
+          <tr><td>Undo / Redo</td><td>Edit &gt; Undo/Redo / <code>Ctrl+Z</code>, <code>Ctrl+Y</code></td><td>Reverts or reapplies edits using stacks.</td></tr>
+          <tr><td>Find</td><td>Edit &gt; Find / <code>Ctrl+F</code></td><td>Finds matches using KMP and highlights them.</td></tr>
+          <tr><td>Replace</td><td>Edit &gt; Replace / <code>Ctrl+H</code></td><td>Replaces one or all matches.</td></tr>
+          <tr><td>Word Frequency</td><td>Tools &gt; Word Frequency</td><td>Shows stats and top words from the hash map.</td></tr>
+          <tr><td>Autocomplete</td><td>Tools &gt; Autocomplete Suggestion</td><td>Shows trie-based suggestions for a prefix.</td></tr>
+          <tr><td>Clipboard History</td><td>Tools &gt; Clipboard History</td><td>Shows recent copied items stored in a queue.</td></tr>
+          <tr><td>Snapshot History</td><td>Tools &gt; Snapshot History</td><td>Shows saved snapshots stored in a doubly linked list.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="complexity">
+      <h2>9. Complexity Analysis</h2>
+      <table>
+        <thead>
+          <tr><th>Operation</th><th>Data Structure / Algorithm</th><th>Time Complexity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Push / Pop / Peek</td><td>Stack</td><td>O(1)</td></tr>
+          <tr><td>Enqueue / Dequeue</td><td>Queue (deque)</td><td>O(1)</td></tr>
+          <tr><td>Append / Prepend / remove known node</td><td>Doubly Linked List</td><td>O(1)</td></tr>
+          <tr><td>Insert / lookup (average)</td><td>Hash Map (dict/Counter)</td><td>O(1) average</td></tr>
+          <tr><td>Insert / search / prefix lookup</td><td>Trie</td><td>O(L), L = length of word/prefix</td></tr>
+          <tr><td>Pattern search</td><td>KMP</td><td>O(N + M)</td></tr>
+          <tr><td>Full text analysis refresh</td><td>Frequency map + Trie rebuild</td><td>O(T) overall for tokenized text (T = total chars/tokens processed)</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Note: The GUI editor uses full-text snapshotting for undo/redo simplicity, which trades some memory for a clear and reliable implementation.</p>
+    </section>
+
+    <section id="testing">
+      <h2>10. Testing</h2>
+      <p>A quick functional smoke test was run during development to validate the core data structures and editor logic:</p>
+      <ul>
+        <li>Stack push/pop/peek behavior</li>
+        <li>Queue bounded enqueue behavior</li>
+        <li>Doubly linked list forward/backward traversal</li>
+        <li>Trie insert/search/suggestions</li>
+        <li>KMP search and replace</li>
+        <li>Editor undo/redo, find/replace, clipboard history, autocomplete, and stats</li>
+      </ul>
+      <p>Compile check:</p>
+      <pre><code>python -m py_compile src/datastructureprojecttheory/data_structures/*.py \
+  src/datastructureprojecttheory/algorithms/*.py \
+  src/datastructureprojecttheory/editor/document.py \
+  src/datastructureprojecttheory/ui/app.py</code></pre>
+    </section>
+
+    <section id="limitations">
+      <h2>11. Limitations &amp; Future Work</h2>
+      <h3>Current limitations</h3>
+      <ul>
+        <li>Undo/redo stores full text snapshots (simple but memory-heavy for very large files).</li>
+        <li>Autocomplete suggestions are based on words already present in the current document.</li>
+        <li>The UI is a lightweight Tkinter interface (not a full IDE).</li>
+        <li>No automated unit test suite is packaged yet.</li>
+      </ul>
+      <h3>Possible improvements</h3>
+      <ul>
+        <li>Add command-based undo/redo for lower memory usage.</li>
+        <li>Load a dictionary file into the Trie for richer suggestions.</li>
+        <li>Add line numbers, tabs, and syntax highlighting.</li>
+        <li>Add pytest-based unit tests for each data structure.</li>
+        <li>Package the app as a standalone executable.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Smart Text Editor &mdash; Data Structures Theory Project &mdash; Saad Bin Riaz</p>
+    </footer>
+  </div>
+</body>
+</html>

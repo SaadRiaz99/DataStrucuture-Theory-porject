@@ -1,4 +1,4 @@
-python -c "from src.datastructureprojecttheory import main; main()"# Python-generated files
+﻿# Python-generated files
 __pycache__/
 *.py[oc]
 build/

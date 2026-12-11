@@ -87,7 +87,26 @@ uv run datastructureprojecttheory
 
 ## Documentation
 
-Open `docs/documentation.html` in a browser for full project documentation (modules, usage guide, complexity, and design notes).
+- `docs/documentation.html` - full project documentation (modules, usage guide, complexity, and design notes).
+- `docs/kmp-algorithm-explanation.html` - detailed step-by-step explanation of how the KMP algorithm works (with LPS table, worked example, pseudocode).
+
+## KMP Algorithm Demo (How it works)
+
+Run the built-in demo to see the LPS array and search trace:
+
+```bash
+# Windows PowerShell
+$env:PYTHONPATH="src"; python -m datastructureprojecttheory.algorithms.kmp_demo
+
+# Linux/macOS
+PYTHONPATH=src python -m datastructureprojecttheory.algorithms.kmp_demo
+```
+
+You can also pass custom text and pattern:
+
+```bash
+python -m datastructureprojecttheory.algorithms.kmp_demo "abxabcababcaby" "ababc"
+```
 
 ## Author
 

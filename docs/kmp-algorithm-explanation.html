@@ -1,0 +1,345 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMP Algorithm - How It Works (Smart Text Editor)</title>
+  <style>
+    :root { --bg:#f6f8fb; --card:#fff; --ink:#1f2937; --muted:#5b6472; --accent:#1d4ed8; --border:#dbe3ee; --code:#f3f4f6; --good:#166534; --warn:#92400e; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;color:var(--ink);background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 180px)}
+    .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 50px}
+    header,.section,nav{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 8px rgba(31,41,55,.04)}
+    header{padding:26px 28px;margin-bottom:18px}
+    h1{margin:0 0 6px;font-size:2rem;color:#0f172a}
+    .sub{margin:0;color:var(--muted)}
+    .meta{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    .pill{background:#e8f0ff;color:#1d4ed8;border:1px solid #d6e4ff;padding:4px 10px;border-radius:999px;font-size:.84rem}
+    nav{padding:14px 18px;margin-bottom:18px}
+    nav ul{margin:6px 0 0;padding-left:20px;columns:2}
+    nav a{color:var(--accent);text-decoration:none}
+    nav a:hover{text-decoration:underline}
+    .section{padding:22px 24px;margin-bottom:16px}
+    h2{margin:0 0 10px;font-size:1.35rem;color:#0f172a}
+    h3{margin:18px 0 8px;font-size:1.05rem;color:#1e3a5f}
+    p{margin:10px 0}
+    ul,ol{margin:8px 0 10px;padding-left:22px}
+    li{margin:5px 0}
+    code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:.92em}
+    pre{background:#1f2937;color:#e5e7eb;padding:14px 16px;border-radius:8px;overflow:auto;line-height:1.5;font-size:.9rem}
+    pre code{background:transparent;padding:0;color:inherit}
+    table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94rem}
+    th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    th{background:#f8fafc;color:#334155}
+    .note{background:#f8fbff;border-left:4px solid #2563eb;padding:10px 14px;border-radius:4px;margin:12px 0}
+    .warn{background:#fffaf0;border-left:4px solid #d97706;padding:10px 14px;border-radius:4px;margin:12px 0}
+    .good{background:#f3fbf5;border-left:4px solid #16a34a;padding:10px 14px;border-radius:4px;margin:12px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+    .card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:#fbfdff}
+    .card h3{margin-top:0}
+    .kmp-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:flex-end}
+    .cell{min-width:34px;text-align:center}
+    .cell .idx{font-size:.72rem;color:#64748b;margin-bottom:3px}
+    .cell .ch{border:1px solid #cbd5e1;background:#fff;padding:6px 0;border-radius:6px;font-family:Consolas,monospace;font-weight:600}
+    .cell .val{margin-top:4px;font-size:.82rem;color:#1d4ed8;font-family:Consolas,monospace}
+    .cell.match .ch{background:#dcfce7;border-color:#86efac}
+    .cell.mismatch .ch{background:#fee2e2;border-color:#fca5a5}
+    .cell.skip .ch{background:#fef3c7;border-color:#fcd34d}
+    .small{color:var(--muted);font-size:.92rem}
+    .footer{margin-top:20px;color:var(--muted);text-align:center;font-size:.9rem}
+    @media (max-width:700px){nav ul{columns:1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>KMP Algorithm: How It Works</h1>
+      <p class="sub">Advanced explanation for the Smart Text Editor project (Find/Replace feature).</p>
+      <div class="meta">
+        <span class="pill">Algorithm: Knuth-Morris-Pratt</span>
+        <span class="pill">Use case: Find / Replace</span>
+        <span class="pill">Time: O(N + M)</span>
+        <span class="pill">Space: O(M)</span>
+      </div>
+    </header>
+
+    <nav>
+      <strong>Contents</strong>
+      <ul>
+        <li><a href="#problem">1. Problem KMP Solves</a></li>
+        <li><a href="#idea">2. Core Idea</a></li>
+        <li><a href="#lps">3. LPS Array (Preprocessing)</a></li>
+        <li><a href="#search">4. Search Phase</a></li>
+        <li><a href="#worked">5. Worked Example (Step-by-Step)</a></li>
+        <li><a href="#pseudocode">6. Pseudocode</a></li>
+        <li><a href="#complexity">7. Complexity & Why It’s Fast</a></li>
+        <li><a href="#project">8. How It’s Implemented in This Project</a></li>
+      </ul>
+    </nav>
+
+    <section class="section" id="problem">
+      <h2>1. Problem KMP Solves</h2>
+      <p>
+        The string-matching problem is: given a <strong>text</strong> of length <code>N</code> and a
+        <strong>pattern</strong> of length <code>M</code>, find all positions where the pattern appears in the text.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Naive Approach</h3>
+          <p>When a mismatch happens, the naive algorithm shifts the pattern by 1 and restarts comparison from the beginning of the pattern.</p>
+          <p class="small">This can re-check characters again and again.</p>
+          <p><strong>Worst case:</strong> <code>O(N * M)</code></p>
+        </div>
+        <div class="card">
+          <h3>KMP Approach</h3>
+          <p>When a mismatch happens, KMP uses information from the pattern itself (the LPS array) to know how much the pattern can be shifted without re-checking matched text.</p>
+          <p class="small">The text pointer never moves backward.</p>
+          <p><strong>Worst case:</strong> <code>O(N + M)</code></p>
+        </div>
+      </div>
+      <div class="note">
+        <strong>In this project:</strong> KMP powers the editor's Find/Replace feature (<code>algorithms/search.py</code>), and the UI includes a “KMP Algorithm Visualizer” to show the logic on the current document.
+      </div>
+    </section>
+
+    <section class="section" id="idea">
+      <h2>2. Core Idea</h2>
+      <p>
+        KMP works because a mismatch does not mean we must restart from zero. If a prefix of the pattern has already matched,
+        part of that prefix may also be a suffix of what we just matched. We can reuse that information.
+      </p>
+      <h3>Key terms</h3>
+      <ul>
+        <li><strong>Prefix:</strong> characters from the start (e.g., <code>a</code>, <code>ab</code>, <code>aba</code> for <code>ababc</code>).</li>
+        <li><strong>Suffix:</strong> characters from the end (e.g., <code>c</code>, <code>bc</code>, <code>abc</code> for <code>ababc</code>).</li>
+        <li><strong>Proper prefix/suffix:</strong> not the whole string.</li>
+        <li><strong>LPS (Longest Prefix Suffix):</strong> length of the longest proper prefix which is also a suffix for a pattern prefix.</li>
+      </ul>
+      <div class="good">
+        <strong>Main optimization:</strong> On mismatch after some matches, do <em>not</em> move the text index <code>i</code> backward. Only move the pattern index <code>j</code> using LPS.
+      </div>
+    </section>
+
+    <section class="section" id="lps">
+      <h2>3. LPS Array (Preprocessing)</h2>
+      <p>
+        Before searching, KMP preprocesses the pattern to build the <code>LPS</code> array of length <code>M</code>.
+      </p>
+      <p><strong>Definition:</strong> <code>LPS[i]</code> = length of the longest proper prefix of <code>pattern[0..i]</code> that is also a suffix of <code>pattern[0..i]</code>.</p>
+
+      <h3>Example: pattern = <code>ababc</code></h3>
+      <div class="kmp-row" aria-label="Pattern characters">
+        <div class="cell"><div class="idx">i=0</div><div class="ch">a</div><div class="val">LPS 0</div></div>
+        <div class="cell"><div class="idx">i=1</div><div class="ch">b</div><div class="val">LPS 0</div></div>
+        <div class="cell"><div class="idx">i=2</div><div class="ch">a</div><div class="val">LPS 1</div></div>
+        <div class="cell"><div class="idx">i=3</div><div class="ch">b</div><div class="val">LPS 2</div></div>
+        <div class="cell"><div class="idx">i=4</div><div class="ch">c</div><div class="val">LPS 0</div></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>i</th><th>Substring (0..i)</th><th>LPS[i]</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td><code>a</code></td><td>0</td><td>No proper prefix/suffix.</td></tr>
+          <tr><td>1</td><td><code>ab</code></td><td>0</td><td>Prefix "a" does not match suffix "b".</td></tr>
+          <tr><td>2</td><td><code>aba</code></td><td>1</td><td>"a" is both prefix and suffix.</td></tr>
+          <tr><td>3</td><td><code>abab</code></td><td>2</td><td>"ab" is both prefix and suffix.</td></tr>
+          <tr><td>4</td><td><code>ababc</code></td><td>0</td><td>No proper prefix equals suffix.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>How LPS is built (logic)</h3>
+      <ol>
+        <li>Set <code>lps[0] = 0</code>, <code>length = 0</code> (length of previous longest prefix-suffix), <code>i = 1</code>.</li>
+        <li>If <code>pattern[i] == pattern[length]</code>: increment <code>length</code>, set <code>lps[i] = length</code>, increment <code>i</code>.</li>
+        <li>If mismatch and <code>length != 0</code>: set <code>length = lps[length - 1]</code> (do not increment <code>i</code> yet).</li>
+        <li>If mismatch and <code>length == 0</code>: set <code>lps[i] = 0</code>, increment <code>i</code>.</li>
+      </ol>
+      <div class="warn">
+        Step 3 is important: when we fail to extend the current prefix-suffix, we try the next smaller candidate using the previously computed LPS values.
+      </div>
+    </section>
+
+    <section class="section" id="search">
+      <h2>4. Search Phase</h2>
+      <p>After building LPS, we scan the text with pointer <code>i</code> and the pattern with pointer <code>j</code>.</p>
+      <table>
+        <thead>
+          <tr><th>Case</th><th>Condition</th><th>What KMP does</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Match</td>
+            <td><code>text[i] == pattern[j]</code></td>
+            <td><code>i++</code>, <code>j++</code></td>
+            <td>Characters align; continue matching.</td>
+          </tr>
+          <tr>
+            <td>Full match</td>
+            <td><code>j == M</code></td>
+            <td>Record <code>i - j</code>, then <code>j = lps[j-1]</code></td>
+            <td>Found a match; allow overlapping matches.</td>
+          </tr>
+          <tr>
+            <td>Mismatch (inside pattern)</td>
+            <td><code>text[i] != pattern[j]</code> and <code>j &gt; 0</code></td>
+            <td><code>j = lps[j-1]</code> (keep <code>i</code>)</td>
+            <td>Reuse previous prefix-suffix knowledge; no text backtrack.</td>
+          </tr>
+          <tr>
+            <td>Mismatch (at pattern start)</td>
+            <td><code>text[i] != pattern[j]</code> and <code>j == 0</code></td>
+            <td><code>i++</code></td>
+            <td>No matched prefix to reuse; move text forward.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="worked">
+      <h2>5. Worked Example (Step-by-Step)</h2>
+      <p><strong>Text:</strong> <code>abxabcababcaby</code></p>
+      <p><strong>Pattern:</strong> <code>ababc</code></p>
+      <p><strong>LPS:</strong> <code>[0, 0, 1, 2, 0]</code></p>
+
+      <table>
+        <thead>
+          <tr><th>Step</th><th>i (text)</th><th>j (pattern)</th><th>Compare</th><th>Action</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>0</td><td>0</td><td><code>a == a</code></td><td>match, i++, j++</td><td>i=1, j=1</td></tr>
+          <tr><td>2</td><td>1</td><td>1</td><td><code>b == b</code></td><td>match, i++, j++</td><td>i=2, j=2</td></tr>
+          <tr><td>3</td><td>2</td><td>2</td><td><code>x != a</code></td><td>mismatch, j = LPS[1] = 0</td><td>i stays 2</td></tr>
+          <tr><td>4</td><td>2</td><td>0</td><td><code>x != a</code></td><td>mismatch at j==0, i++</td><td>i=3, j=0</td></tr>
+          <tr><td>5</td><td>3</td><td>0</td><td><code>a == a</code></td><td>match</td><td>i=4, j=1</td></tr>
+          <tr><td>6</td><td>4</td><td>1</td><td><code>b == b</code></td><td>match</td><td>i=5, j=2</td></tr>
+          <tr><td>7</td><td>5</td><td>2</td><td><code>c != a</code></td><td>mismatch, j = LPS[1] = 0</td><td>i stays 5</td></tr>
+          <tr><td>8</td><td>5</td><td>0</td><td><code>c != a</code></td><td>i++</td><td>i=6, j=0</td></tr>
+          <tr><td>9</td><td>6..10</td><td>0..4</td><td><code>a,b,a,b,c</code> all match</td><td>full match at 6</td><td>record index 6, j = LPS[4]=0</td></tr>
+        </tbody>
+      </table>
+
+      <div class="good">
+        <strong>Final answer:</strong> match found at index <code>6</code>. The text index <code>i</code> never moved backward.
+      </div>
+
+      <h3>Visual intuition</h3>
+      <p class="small">When mismatch happens after <code>ab</code> matched, KMP knows <code>"ab"</code> has border length info from LPS and shifts pattern smartly instead of restarting.</p>
+      <pre><code>Text:    a b x a b c a b a b c a b y
+Index:   0 1 2 3 4 5 6 7 8 9 10111213
+
+Try 1:   a b a b c
+             ^ mismatch at text[2] ('x') vs pattern[2] ('a')
+             -&gt; j becomes LPS[1] = 0 (no i rollback)
+
+... later ...
+
+Try 2:             a b a b c
+                           ^ mismatch at text[7] ('a') vs pattern[4] ('c')
+                           -&gt; j becomes LPS[3] = 2 (reuse "ab")
+
+Continue:              a b a b c
+                       (already aligned by LPS) -&gt; full match at index 6</code></pre>
+    </section>
+
+    <section class="section" id="pseudocode">
+      <h2>6. Pseudocode</h2>
+      <h3>LPS Construction</h3>
+      <pre><code>function BUILD_LPS(pattern):
+    m = length(pattern)
+    lps = array of size m filled with 0
+    length = 0
+    i = 1
+
+    while i &lt; m:
+        if pattern[i] == pattern[length]:
+            length = length + 1
+            lps[i] = length
+            i = i + 1
+        else if length != 0:
+            length = lps[length - 1]
+        else:
+            lps[i] = 0
+            i = i + 1
+    return lps</code></pre>
+
+      <h3>KMP Search</h3>
+      <pre><code>function KMP_SEARCH(text, pattern):
+    n = length(text)
+    m = length(pattern)
+    lps = BUILD_LPS(pattern)
+    i = 0   // text index
+    j = 0   // pattern index
+    matches = empty list
+
+    while i &lt; n:
+        if text[i] == pattern[j]:
+            i = i + 1
+            j = j + 1
+
+        if j == m:
+            append (i - j) to matches
+            j = lps[j - 1]
+        else if i &lt; n and text[i] != pattern[j]:
+            if j != 0:
+                j = lps[j - 1]
+            else:
+                i = i + 1
+
+    return matches</code></pre>
+    </section>
+
+    <section class="section" id="complexity">
+      <h2>7. Complexity & Why It’s Fast</h2>
+      <table>
+        <thead>
+          <tr><th>Part</th><th>Time</th><th>Space</th><th>Explanation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>LPS preprocessing</td><td>O(M)</td><td>O(M)</td><td>Each pattern index is processed with amortized constant work.</td></tr>
+          <tr><td>Search phase</td><td>O(N)</td><td>O(1) extra</td><td>Text pointer <code>i</code> never goes backward.</td></tr>
+          <tr><td>Total KMP</td><td><strong>O(N + M)</strong></td><td><strong>O(M)</strong></td><td>Preprocessing + single pass search.</td></tr>
+          <tr><td>Naive search (worst case)</td><td>O(N * M)</td><td>O(1)</td><td>May restart comparisons repeatedly.</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <strong>Why no backtracking of <code>i</code> matters:</strong> In naive matching, after mismatch we often move <code>i</code> backward. KMP never does this, so it avoids repeated comparisons and guarantees linear-time behavior.
+      </div>
+    </section>
+
+    <section class="section" id="project">
+      <h2>8. How It’s Implemented in This Project</h2>
+      <p>The Smart Text Editor uses KMP in the search/replace workflow:</p>
+      <table>
+        <thead>
+          <tr><th>Project Function</th><th>File</th><th>Role</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>_build_lps()</code> / <code>build_lps()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Builds the LPS (failure) array.</td></tr>
+          <tr><td><code>kmp_search()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Returns all match indices in text.</td></tr>
+          <tr><td><code>kmp_search_trace()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Returns matches + step-by-step trace (for explanation/visualization).</td></tr>
+          <tr><td><code>find_all()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Find wrapper used by the editor.</td></tr>
+          <tr><td><code>replace_text()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Replaces one/all matches using found indices.</td></tr>
+          <tr><td><code>explain_kmp()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Generates human-readable explanation of LPS and KMP logic.</td></tr>
+          <tr><td><code>show_kmp_visualizer()</code></td><td><code>src/datastructureprojecttheory/ui/app.py</code></td><td>GUI tool: shows LPS, matches, and trace for current document.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>How to see it in the running app</h3>
+      <ol>
+        <li>Run the app (<code>PYTHONPATH=src python -m datastructureprojecttheory</code>).</li>
+        <li>Type some text in the editor.</li>
+        <li>Open <strong>Tools &gt; KMP Algorithm Visualizer...</strong> (or click <strong>KMP Demo</strong>).</li>
+        <li>Enter a pattern to view the LPS table and step trace, and see matches highlighted.</li>
+      </ol>
+
+      <p class="small">This makes the algorithm visible for demonstration/submission, not just used internally.</p>
+    </section>
+
+    <div class="footer">
+      Smart Text Editor &mdash; KMP Algorithm Explanation &mdash; Saad Bin Riaz
+    </div>
+  </div>
+</body>
+</html>

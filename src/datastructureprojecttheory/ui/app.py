@@ -66,6 +66,8 @@ class SmartTextEditorApp:
         tools_menu.add_command(label="Autocomplete Suggestion...", command=self.show_autocomplete)
         tools_menu.add_command(label="Clipboard History...", command=self.show_clipboard_history)
         tools_menu.add_command(label="Snapshot History...", command=self.show_snapshots)
+        tools_menu.add_separator()
+        tools_menu.add_command(label="KMP Algorithm Visualizer...", command=self.show_kmp_visualizer)
         menubar.add_cascade(label="Tools", menu=tools_menu)
 
         help_menu = tk.Menu(menubar, tearoff=False)
@@ -88,6 +90,7 @@ class SmartTextEditorApp:
         ttk.Button(toolbar, text="Find", command=self.open_find_dialog).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="Replace", command=self.open_replace_dialog).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="Stats", command=self.show_frequency).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="KMP Demo", command=self.show_kmp_visualizer).pack(side=tk.LEFT, padx=2)
 
     def _build_editor(self) -> None:
         container = ttk.Frame(self.root)
@@ -424,6 +427,56 @@ class SmartTextEditorApp:
         lines = [f"Snapshot {i + 1}: {len(s)} chars" for i, s in enumerate(snaps)]
         self._show_info_window("Snapshot History (Doubly Linked List)", "\n".join(lines) or "(none)")
 
+    def show_kmp_visualizer(self) -> None:
+        """Show a step-by-step KMP explanation for a pattern and the current document."""
+        pattern = simpledialog.askstring("KMP Visualizer", "Enter pattern to analyze:", parent=self.root)
+        if not pattern:
+            return
+
+        from datastructureprojecttheory.algorithms.search import build_lps, explain_kmp, kmp_search_trace
+
+        text_content = self.document.text
+        lps = build_lps(pattern, case_sensitive=False)
+        matches, trace = kmp_search_trace(text_content, pattern, case_sensitive=False)
+
+        lines = []
+        lines.append(explain_kmp(pattern, case_sensitive=False))
+        lines.append("")
+        lines.append("3) Live search on current document")
+        lines.append("-" * 52)
+        lines.append(f"Text length: {len(text_content)} characters")
+        lines.append(f"Pattern length: {len(pattern)}")
+        lines.append(f"Matches found: {len(matches)}")
+        lines.append(f"Match indices: {matches if matches else '[]'}")
+        lines.append("")
+
+        if not text_content:
+            lines.append("Document is empty. Type some text to see live matching steps.")
+        else:
+            preview = text_content.replace('\n', '\\n')
+            if len(preview) > 120:
+                preview = preview[:120] + '...'
+            lines.append(f"Text preview: {preview}")
+            lines.append("")
+            lines.append("Trace (key steps):")
+            max_steps = 80
+            shown = trace[:max_steps]
+            for i, step in enumerate(shown, start=1):
+                lines.append(
+                    f"{i:>2}. i={step.index:<3} j={step.j:<3} "
+                    f"text='{step.text_char}' pattern='{step.pattern_char}' "
+                    f"[{step.action}] {step.note}"
+                )
+            if len(trace) > max_steps:
+                lines.append(f"... ({len(trace) - max_steps} more steps omitted)")
+            if not trace:
+                lines.append("(No comparison steps: pattern may be longer than text.)")
+
+        self._show_info_window("KMP Algorithm Visualizer", "\n".join(lines))
+
+        if matches:
+            self._highlight_matches(pattern, matches)
+
     def show_about(self) -> None:
         messagebox.showinfo(
             "About Smart Text Editor",
@@ -435,7 +488,8 @@ class SmartTextEditorApp:
             "- Doubly linked list: snapshot navigation\n"
             "- Hash map: word/character frequency\n"
             "- Trie: prefix suggestions\n"
-            "- KMP: find/replace search\n",
+            "- KMP: find/replace search\n\n"
+            "Tip: Use Tools > KMP Algorithm Visualizer to see how KMP works.",
         )
 
     def _show_info_window(self, title: str, content: str) -> None:

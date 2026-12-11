@@ -294,13 +294,82 @@
       <h2>5. Algorithms</h2>
       <h3>KMP (Knuth-Morris-Pratt) String Search</h3>
       <p>
-        The editor uses KMP for find/replace operations. KMP avoids re-checking characters after a mismatch by
-        using a precomputed LPS (Longest Prefix Suffix) array.
+        The editor uses KMP for <strong>Find</strong> and <strong>Replace</strong> operations. KMP is an efficient
+        pattern-matching algorithm that avoids re-checking text characters after a mismatch by using a precomputed
+        <strong>LPS (Longest Prefix Suffix)</strong> array (also called the failure function).
       </p>
       <ul>
         <li><strong>File:</strong> <code>algorithms/search.py</code></li>
-        <li><strong>Functions:</strong> <code>kmp_search()</code>, <code>find_all()</code>, <code>replace_text()</code></li>
+        <li><strong>Functions:</strong> <code>kmp_search()</code>, <code>kmp_search_trace()</code>, <code>build_lps()</code>, <code>find_all()</code>, <code>replace_text()</code>, <code>explain_kmp()</code></li>
         <li><strong>Time complexity:</strong> O(N + M), where N is text length and M is pattern length.</li>
+        <li><strong>Space complexity:</strong> O(M) for the LPS array.</li>
+      </ul>
+
+      <h3>How KMP Works (Step by Step)</h3>
+      <p>KMP has two phases: <strong>(1) preprocessing</strong> the pattern and <strong>(2) searching</strong> the text.</p>
+
+      <h4 style="margin:12px 0 6px;color:#1e3a5f;">Phase 1: Build the LPS Array</h4>
+      <p>
+        For each index <code>i</code> in the pattern, <code>LPS[i]</code> stores the length of the longest
+        <em>proper prefix</em> of <code>pattern[0..i]</code> that is also a <em>suffix</em> of
+        <code>pattern[0..i]</code>. A "proper" prefix means it is not the whole string.
+      </p>
+      <p><strong>Example pattern:</strong> <code>ababc</code></p>
+      <table>
+        <thead>
+          <tr><th>Index (i)</th><th>Character</th><th>Substring (0..i)</th><th>LPS[i]</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>a</td><td>a</td><td>0</td><td>Single character has no proper prefix/suffix match.</td></tr>
+          <tr><td>1</td><td>b</td><td>ab</td><td>0</td><td>"a" != "b".</td></tr>
+          <tr><td>2</td><td>a</td><td>aba</td><td>1</td><td>"a" is both a prefix and suffix.</td></tr>
+          <tr><td>3</td><td>b</td><td>abab</td><td>2</td><td>"ab" is both a prefix and suffix.</td></tr>
+          <tr><td>4</td><td>c</td><td>ababc</td><td>0</td><td>No matching prefix/suffix.</td></tr>
+        </tbody>
+      </table>
+      <p>So the LPS array is: <code>[0, 0, 1, 2, 0]</code>.</p>
+
+      <h4 style="margin:12px 0 6px;color:#1e3a5f;">Phase 2: Search the Text (using LPS)</h4>
+      <p>We use two pointers: <code>i</code> for the text and <code>j</code> for the pattern.</p>
+      <ol>
+        <li><strong>Match (<code>text[i] == pattern[j]</code>):</strong> increment both <code>i</code> and <code>j</code>.</li>
+        <li><strong>Full match (<code>j == m</code>):</strong> record match at <code>i - j</code>, then set <code>j = LPS[j-1]</code> to continue searching for overlapping matches.</li>
+        <li><strong>Mismatch and <code>j &gt; 0</code>):</strong> set <code>j = LPS[j-1]</code>. Do <em>not</em> move <code>i</code> back. This is the key optimization.</li>
+        <li><strong>Mismatch and <code>j == 0</code>:</strong> increment <code>i</code> (move forward in text).</li>
+      </ol>
+
+      <h4 style="margin:12px 0 6px;color:#1e3a5f;">Worked Example</h4>
+      <p><strong>Text:</strong> <code>abxabcababcaby</code> &nbsp; | &nbsp; <strong>Pattern:</strong> <code>ababc</code> &nbsp; | &nbsp; <strong>LPS:</strong> <code>[0,0,1,2,0]</code></p>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>i (text)</th><th>j (pattern)</th><th>Comparison</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>0-1</td><td>0-1</td><td>'a'=='a', 'b'=='b'</td><td>Match, advance both.</td></tr>
+          <tr><td>2</td><td>2</td><td>2</td><td>'x' != 'a'</td><td>Mismatch; j was 2 so set j = LPS[1] = 0 (no i rollback).</td></tr>
+          <tr><td>3</td><td>2</td><td>0</td><td>'x' != 'a'</td><td>Mismatch at j==0; advance i.</td></tr>
+          <tr><td>4</td><td>3-7</td><td>0-4</td><td>"abcab" matches "ababc"? last is 'c' vs 'b'</td><td>Mismatch at i=7,j=4; set j = LPS[3] = 2.</td></tr>
+          <tr><td>5</td><td>7-10</td><td>2-4</td><td>'a','b','c' match</td><td>Full match found at index 6.</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><strong>Result:</strong> Pattern <code>ababc</code> found at index <code>6</code>. Notice the text pointer <code>i</code> never went backward.</p>
+
+      <h3>Why KMP Is Better Than Naive Search</h3>
+      <table>
+        <thead>
+          <tr><th>Approach</th><th>Worst-case Time</th><th>Behavior on Mismatch</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Naive search</td><td>O(N * M)</td><td>Moves text pointer back and restarts pattern from 0.</td></tr>
+          <tr><td>KMP</td><td>O(N + M)</td><td>Keeps text pointer in place and uses LPS to skip known matches.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>How It Is Used in This Project</h3>
+      <ul>
+        <li><strong>Find:</strong> <code>kmp_search()</code> returns all match indices; the UI highlights them.</li>
+        <li><strong>Replace:</strong> <code>replace_text()</code> uses KMP matches, then rebuilds the string safely.</li>
+        <li><strong>Explain/Visualize:</strong> <code>build_lps()</code>, <code>explain_kmp()</code>, and <code>kmp_search_trace()</code> power the "KMP Algorithm Visualizer" tool in the app.</li>
       </ul>
     </section>
 

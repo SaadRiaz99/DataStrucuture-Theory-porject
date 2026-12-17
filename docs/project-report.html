@@ -5,18 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Text Editor - Project Report</title>
   <style>
-    :root { --ink:#172033; --muted:#5b6472; --accent:#2563eb; --soft:#e8f0ff; --border:#dbe3ee; --paper:#ffffff; --bg:#f5f7fb; }
+    :root { --ink:#172033; --muted:#5b6472; --accent:#2563eb; --accent2:#7c3aed; --soft:#e8f0ff; --border:#dbe3ee; --paper:#ffffff; --bg:#f5f7fb; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; line-height:1.7; color:var(--ink); background:linear-gradient(180deg,#eaf1ff 0%,var(--bg) 220px); }
     .wrap { max-width:1000px; margin:0 auto; padding:34px 20px 60px; }
-    .cover { background:var(--paper); border:1px solid var(--border); border-radius:16px; padding:46px 38px; text-align:center; box-shadow:0 8px 24px rgba(31,41,55,.07); margin-bottom:20px; }
+    .cover { background:linear-gradient(135deg,#ffffff 0%,#f7faff 60%,#eef4ff 100%); border:1px solid var(--border); border-radius:18px; padding:44px 38px; text-align:center; box-shadow:0 10px 30px rgba(31,41,55,.08); margin-bottom:20px; position:relative; overflow:hidden; }
+    .cover:before{content:"";position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:rgba(37,99,235,.08);} 
     .kicker { color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
-    h1 { margin:10px 0 8px; font-size:2.3rem; color:#0f172a; }
+    h1 { margin:10px 0 8px; font-size:2.4rem; color:#0f172a; }
     h2 { margin:0 0 12px; font-size:1.45rem; color:#0f172a; border-bottom:2px solid var(--soft); padding-bottom:8px; }
     h3 { margin:18px 0 8px; color:#1e3a5f; }
     .subtitle { color:var(--muted); font-size:1.08rem; margin:0; }
     .meta { margin-top:22px; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
     .pill { background:var(--soft); color:#1d4ed8; border:1px solid #d6e4ff; padding:5px 12px; border-radius:999px; font-size:.86rem; }
+    .github-top { margin:0 auto 18px; display:inline-flex; align-items:center; gap:10px; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; box-shadow:0 6px 16px rgba(15,23,42,.18); }
+    .github-top:hover { background:#1e293b; }
+    .github-top span { color:#93c5fd; font-weight:500; word-break:break-all; }
+    .info-grid { margin:24px auto 0; max-width:760px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; text-align:left; }
+    .info { background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+    .info .label { display:block; font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:4px; font-weight:700; }
+    .info .value { font-size:1rem; color:#0f172a; font-weight:600; }
     section { background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:24px 28px; margin-bottom:18px; box-shadow:0 2px 8px rgba(31,41,55,.04); }
     p { margin:10px 0; }
     ul, ol { padding-left:22px; }
@@ -37,12 +45,15 @@
     nav a { color:var(--accent); text-decoration:none; }
     nav a:hover { text-decoration:underline; }
     .footer { text-align:center; color:var(--muted); font-size:.9rem; margin-top:24px; }
-    @media (max-width:700px){ nav ol { columns:1; } }
+    @media (max-width:700px){ nav ol { columns:1; } .cover{padding:30px 20px;} }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="cover">
+      <a class="github-top" href="https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git" target="_blank" rel="noopener noreferrer">
+        GitHub Repository: <span>https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git</span>
+      </a>
       <div class="kicker">Data Structures Theory Project</div>
       <h1>Smart Text Editor</h1>
       <p class="subtitle">Design, Implementation, and Analysis of a Data-Structure-Powered Desktop Editor</p>
@@ -50,7 +61,12 @@
         <span class="pill">Python 3.14+</span>
         <span class="pill">Tkinter GUI</span>
         <span class="pill">Stacks, Queues, Lists, Trie, Hash Map, Heap, KMP</span>
-        <span class="pill">Saad Bin Riaz</span>
+      </div>
+      <div class="info-grid">
+        <div class="info"><span class="label">Student Name</span><div class="value">Saad Bin Riaz</div></div>
+        <div class="info"><span class="label">Student ID</span><div class="value">____________________</div></div>
+        <div class="info"><span class="label">Instructor Name</span><div class="value">____________________</div></div>
+        <div class="info"><span class="label">Project</span><div class="value">Smart Text Editor (DS Theory)</div></div>
       </div>
     </header>
 
@@ -72,7 +88,7 @@
 
     <section id="abstract">
       <h2>1. Abstract</h2>
-      <p>This project presents a Smart Text Editor that demonstrates how data structures and algorithms can support practical software features. The editor provides file operations, editing, undo/redo, clipboard history, snapshot timeline navigation, frequency analysis, an inverted word index, autocomplete, and fast search-and-replace. Each feature is implemented with an explicit underlying structure: Stack, Queue, Doubly Linked List, Hash Map, Max Heap, Trie, and the KMP string-search algorithm. The application is written in Python with a Tkinter interface.</p>
+      <p>This project presents a Smart Text Editor that demonstrates how data structures and algorithms can support practical software features. The editor provides file operations, editing, undo/redo, clipboard history, snapshot timeline navigation, frequency analysis, an inverted word index, autocomplete, and fast search-and-replace. Each feature is implemented with an explicit underlying structure: Stack, Queue, Doubly Linked List, Hash Map, Max Heap, Trie, and the KMP string-search algorithm. The application is written in Python with a modern-styled Tkinter interface.</p>
     </section>
 
     <section id="problem">
@@ -98,7 +114,7 @@
       <h2>4. System Design</h2>
       <p>The application follows a layered design:</p>
       <div class="grid">
-        <div class="card"><h3>Presentation Layer</h3><p><code>ui/app.py</code> builds Tkinter menus, toolbar, editor area, status bar, and tool dialogs. It delegates work to the document model.</p></div>
+        <div class="card"><h3>Presentation Layer</h3><p><code>ui/app.py</code> builds a modern Tkinter interface (styled toolbar, sidebar panels, editor workspace, status bar) and delegates work to the document model.</p></div>
         <div class="card"><h3>Application/Model Layer</h3><p><code>editor/document.py</code> owns text state and history structures. It exposes operations like insert, delete, undo, redo, find, replace, and analysis.</p></div>
         <div class="card"><h3>Data Structure Layer</h3><p>Reusable implementations in <code>data_structures/</code> with clear APIs and complexity properties.</p></div>
         <div class="card"><h3>Algorithm Layer</h3><p><code>algorithms/search.py</code> implements KMP search, tracing, LPS construction, and replacement.</p></div>

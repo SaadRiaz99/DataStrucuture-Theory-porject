@@ -93,9 +93,11 @@
         <span class="pill">Stacks, Queues, Lists, Trie, Hash Map, Heap, KMP</span>
       </div>
       <div class="info-grid">
-        <div class="info"><span class="label">Student Name</span><div class="value">Saad Bin Riaz</div></div>
-        <div class="info"><span class="label">Student ID</span><div class="value">____________________</div></div>
-        <div class="info"><span class="label">Instructor Name</span><div class="value">____________________</div></div>
+        <div class="info"><span class="label">Student Name</span><div class="value"></div></div>
+        <div class="info"><span class="label">Student ID</span><div class="value"></div></div>
+        <div class="info"><span class="label">Student Name</span><div class="value"></div></div>
+        <div class="info"><span class="label">Student ID</span><div class="value"></div></div>
+        <div class="info"><span class="label">Instructor Name</span><div class="value"></div></div>
         <div class="info"><span class="label">Project</span><div class="value">Smart Text Editor (DS Theory)</div></div>
       </div>
     </header>
@@ -106,8 +108,9 @@
         <li><a href="#abstract">Abstract</a></li>
         <li><a href="#problem">Problem Statement</a></li>
         <li><a href="#objectives">Objectives</a></li>
+        <li><a href="#methodology">Methodology</a></li>
         <li><a href="#design">System Design</a></li>
-        <li><a href="#ds">Data Structures Used</a></li>
+        <li><a href="#ds">Important Structures Used in Project</a></li>
         <li><a href="#algo">Algorithms</a></li>
         <li><a href="#implementation">Implementation Details</a></li>
         <li><a href="#complexity">Complexity Analysis</a></li>
@@ -140,8 +143,24 @@
       </ul>
     </section>
 
+    <section id="methodology">
+      <h2>4. Methodology</h2>
+      <p>The project was developed using an incremental, feature-driven approach. Each editor feature was designed around a specific data structure or algorithm so the theoretical concept and its practical use could be demonstrated clearly.</p>
+      <ol>
+        <li><strong>Requirement analysis:</strong> Identified core editor operations (edit, search, history, analysis) and mapped each operation to an appropriate data structure.</li>
+        <li><strong>Modular design:</strong> Separated the system into reusable layers: data structures, algorithms, document/editor logic, and web UI.</li>
+        <li><strong>Data structure implementation:</strong> Implemented Stack, Queue, Doubly Linked List, Trie, Frequency Map (hash-map based), and Max Heap as independent Python modules with clear APIs.</li>
+        <li><strong>Algorithm integration:</strong> Implemented KMP search (including LPS construction and trace output) and connected it to find/replace and the KMP visualizer.</li>
+        <li><strong>Document model development:</strong> Built <code>EditorDocument</code> to coordinate text state, undo/redo stacks, clipboard queue, snapshot timeline, frequency/index analysis, and autocomplete.</li>
+        <li><strong>Web interface development:</strong> Created a browser UI using HTML/CSS/JavaScript with a Python standard-library HTTP server and JSON endpoints for editor actions.</li>
+        <li><strong>Testing and validation:</strong> Performed smoke tests and manual verification for editing, undo/redo, snapshot navigation, search/replace, statistics, word lookup, autocomplete, and module compilation.</li>
+        <li><strong>Documentation:</strong> Prepared project documentation, a formal report, and a dedicated KMP explanation page with print/PDF-ready formatting.</li>
+      </ol>
+      <div class="note"><strong>Tools &amp; technologies:</strong> Python 3.14+, standard-library <code>http.server</code>, HTML/CSS/JavaScript for the frontend, and Git/GitHub for version control.</div>
+    </section>
+
     <section id="design">
-      <h2>4. System Design</h2>
+      <h2>5. System Design</h2>
       <p>The application follows a layered design:</p>
       <div class="grid">
         <div class="card"><h3>Presentation Layer</h3><p><code>web/server.py</code> and <code>web/static/</code> build a modern browser interface (styled toolbar, sidebar panels, editor workspace, status bar) and delegate work to the document model through a small JSON API.</p></div>
@@ -153,22 +172,27 @@
     </section>
 
     <section id="ds">
-      <h2>5. Data Structures Used</h2>
+      <h2>6. Important Structures Used in Project</h2>
+      <p>The project combines custom data structures, Python built-in structures, and application-level data models. The most important ones are summarized below.</p>
       <table>
-        <thead><tr><th>Structure</th><th>Role in Editor</th><th>Key operations</th></tr></thead>
+        <thead><tr><th>Structure</th><th>Where used</th><th>Role in project</th><th>Key operations / notes</th></tr></thead>
         <tbody>
-          <tr><td>Stack</td><td>Undo and redo stacks store document states.</td><td>push/pop/peek O(1)</td></tr>
-          <tr><td>Queue</td><td>Bounded clipboard history of copied/cut text.</td><td>enqueue/dequeue O(1)</td></tr>
-          <tr><td>Doubly Linked List</td><td>Snapshot timeline with current pointer, previous/next navigation, and branch truncation.</td><td>append/move/remove O(1)</td></tr>
-          <tr><td>Hash Map</td><td>Word counts, character counts, and inverted word-to-lines index.</td><td>insert/lookup O(1) avg</td></tr>
-          <tr><td>Max Heap</td><td>Rank words/characters by frequency for top-k display.</td><td>push/pop O(log n)</td></tr>
-          <tr><td>Trie</td><td>Prefix autocomplete from words in the current document, sorted by frequency.</td><td>insert/search O(L)</td></tr>
+          <tr><td><strong>Stack</strong> (<code>Stack[T]</code>)</td><td><code>data_structures/stack.py</code>, <code>EditorDocument</code></td><td>Maintains undo and redo history as LIFO snapshots.</td><td>push/pop/peek O(1); stores <code>EditorState</code> objects.</td></tr>
+          <tr><td><strong>Queue</strong> (<code>Queue[T]</code>, bounded)</td><td><code>data_structures/queue.py</code>, <code>EditorDocument</code></td><td>Stores clipboard history (copied/cut text) in FIFO order with a max size.</td><td>enqueue/dequeue O(1); oldest item is removed when full.</td></tr>
+          <tr><td><strong>Doubly Linked List</strong> (<code>DoublyLinkedList[T]</code>)</td><td><code>data_structures/doubly_linked_list.py</code>, <code>EditorDocument</code></td><td>Represents the snapshot timeline with a current pointer for prev/next navigation.</td><td>append/move/remove O(1); supports <code>truncate_after_current()</code> for branch behavior.</td></tr>
+          <tr><td><strong>Hash Map / Dict</strong> (Python <code>dict</code>, <code>Counter</code>)</td><td><code>FrequencyMap</code>, inverted index, server routing</td><td>Counts words/characters, maps words to line numbers, and dispatches API routes.</td><td>Average O(1) insert/lookup; core structure for fast analysis.</td></tr>
+          <tr><td><strong>Trie</strong> (prefix tree)</td><td><code>data_structures/trie.py</code>, autocomplete</td><td>Stores document words for prefix-based suggestions.</td><td>Insert/search O(L), where L is word/prefix length.</td></tr>
+          <tr><td><strong>Max Heap</strong></td><td><code>data_structures/max_heap.py</code>, top-k ranking</td><td>Ranks words/characters by frequency to return top-k results efficiently.</td><td>push/pop O(log n); top-k extraction O(k log n).</td></tr>
+          <tr><td><strong>EditorState</strong> (dataclass snapshot)</td><td><code>editor/document.py</code></td><td>Stores a document snapshot: text, cursor index, label, timestamp.</td><td>Used by Stack and Doubly Linked List for history/timeline.</td></tr>
+          <tr><td><strong>Lists / Arrays</strong> (Python <code>list</code>)</td><td>Stack storage, KMP LPS/matches, tokenized words, API payloads</td><td>General-purpose ordered storage and algorithm working arrays.</td><td>Index access O(1); append O(1) amortized.</td></tr>
+          <tr><td><strong>String</strong> (immutable text buffer)</td><td><code>EditorDocument._text</code></td><td>Holds current document content; editing creates updated strings/snapshots.</td><td>Simple and safe for snapshot-based undo/redo model.</td></tr>
         </tbody>
       </table>
+      <div class="note"><strong>Why these structures matter:</strong> The editor's features are directly driven by structure choice. For example, Stack gives natural undo/redo behavior, the Doubly Linked List enables timeline navigation, and Hash Maps avoid repeated scans for word statistics and indexing.</div>
     </section>
 
     <section id="algo">
-      <h2>6. Algorithms</h2>
+      <h2>7. Algorithms</h2>
       <h3>6.1 KMP Search</h3>
       <p>KMP preprocesses the pattern into an LPS array. During search, the text pointer <code>i</code> never moves backward, giving O(N + M) time. It is used by Find, Replace, and the KMP visualizer.</p>
       <pre><code>LPS[i] = length of longest proper prefix of pattern[0..i]
@@ -183,7 +207,7 @@ On mismatch with j == 0: i++</code></pre>
     </section>
 
     <section id="implementation">
-      <h2>7. Implementation Details</h2>
+      <h2>8. Implementation Details</h2>
       <ul>
         <li><code>EditorDocument</code> synchronizes UI text changes with analysis structures.</li>
         <li><code>set_text()</code> records undo history and refreshes frequency map, inverted index, and trie.</li>
@@ -195,7 +219,7 @@ On mismatch with j == 0: i++</code></pre>
     </section>
 
     <section id="complexity">
-      <h2>8. Complexity Analysis</h2>
+      <h2>9. Complexity Analysis</h2>
       <table>
         <thead><tr><th>Operation</th><th>Time</th><th>Space</th></tr></thead>
         <tbody>
@@ -212,7 +236,7 @@ On mismatch with j == 0: i++</code></pre>
     </section>
 
     <section id="results">
-      <h2>9. Results &amp; Discussion</h2>
+      <h2>10. Results &amp; Discussion</h2>
       <p>The completed application supports all planned features. Smoke tests confirmed:</p>
       <ul>
         <li>Statistics and top-word ranking produce expected values.</li>
@@ -226,12 +250,12 @@ On mismatch with j == 0: i++</code></pre>
     </section>
 
     <section id="conclusion">
-      <h2>10. Conclusion</h2>
+      <h2>11. Conclusion</h2>
       <p>The Smart Text Editor successfully applies both core and advanced data structures to a practical desktop application. It provides a clear educational demonstration of theoretical concepts and their implementation. Future work may include command-based undo/redo, external dictionary support for autocomplete, automated unit tests, and packaging as a standalone executable.</p>
       <p class="small">Related documents: <a href="documentation.html">Project Documentation</a> and <a href="kmp-algorithm-explanation.html">KMP Algorithm Explanation</a>.</p>
     </section>
 
-    <div class="footer">Smart Text Editor &mdash; Project Report &mdash; Saad Bin Riaz</div>
+    <div class="footer">Smart Text Editor &mdash; Project Report &mdash; </div>
   </div>
 </body>
 </html>

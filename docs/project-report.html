@@ -46,9 +46,39 @@
     nav a:hover { text-decoration:underline; }
     .footer { text-align:center; color:var(--muted); font-size:.9rem; margin-top:24px; }
     @media (max-width:700px){ nav ol { columns:1; } .cover{padding:30px 20px;} }
+    /* Print-ready formatting */
+    @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+    .doc-actions { position:fixed; top:16px; right:18px; z-index:50; display:flex; gap:8px; }
+    .doc-btn { border:0; border-radius:10px; padding:10px 14px; font:600 13px "Segoe UI",Tahoma,Arial,sans-serif; cursor:pointer; text-decoration:none; box-shadow:0 6px 18px rgba(15,23,42,.16); }
+    .doc-btn.primary { background:#0f172a; color:#fff; }
+    .doc-btn.secondary { background:#fff; color:#0f172a; border:1px solid var(--border); }
+    .doc-btn:hover { filter:brightness(1.08); }
+    @media print {
+      @page { size:A4; margin:18mm 16mm 20mm 16mm; }
+      html, body { background:#fff !important; color:#000 !important; }
+      body { font-size:11pt; line-height:1.5; }
+      .wrap { max-width:none; margin:0; padding:0; }
+      .doc-actions { display:none !important; }
+      .github-top { background:#fff !important; color:#000 !important; border:1px solid #cbd5e1 !important; box-shadow:none !important; }
+      .github-top span { color:#000 !important; }
+      header, section, nav, .cover, .card, .info, table, pre, .note { box-shadow:none !important; background:#fff !important; }
+      .cover { border:1px solid #cbd5e1 !important; page-break-after:always; break-after:page; }
+      section, .card, .info, table, pre, .note { break-inside:avoid; page-break-inside:avoid; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      h2 { font-size:16pt; }
+      h3 { font-size:12pt; }
+      a { color:#000 !important; text-decoration:none; }
+      pre { white-space:pre-wrap; word-break:break-word; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; }
+    }
   </style>
 </head>
 <body>
+  <div class="doc-actions">
+    <button class="doc-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+    <button class="doc-btn primary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
   <div class="wrap">
     <header class="cover">
       <a class="github-top" href="https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git" target="_blank" rel="noopener noreferrer">
@@ -56,10 +86,10 @@
       </a>
       <div class="kicker">Data Structures Theory Project</div>
       <h1>Smart Text Editor</h1>
-      <p class="subtitle">Design, Implementation, and Analysis of a Data-Structure-Powered Desktop Editor</p>
+      <p class="subtitle">Design, Implementation, and Analysis of a Data-Structure-Powered Web Editor</p>
       <div class="meta">
         <span class="pill">Python 3.14+</span>
-        <span class="pill">Tkinter GUI</span>
+        <span class="pill">Web UI</span>
         <span class="pill">Stacks, Queues, Lists, Trie, Hash Map, Heap, KMP</span>
       </div>
       <div class="info-grid">
@@ -88,18 +118,18 @@
 
     <section id="abstract">
       <h2>1. Abstract</h2>
-      <p>This project presents a Smart Text Editor that demonstrates how data structures and algorithms can support practical software features. The editor provides file operations, editing, undo/redo, clipboard history, snapshot timeline navigation, frequency analysis, an inverted word index, autocomplete, and fast search-and-replace. Each feature is implemented with an explicit underlying structure: Stack, Queue, Doubly Linked List, Hash Map, Max Heap, Trie, and the KMP string-search algorithm. The application is written in Python with a modern-styled Tkinter interface.</p>
+      <p>This project presents a Smart Text Editor that demonstrates how data structures and algorithms can support practical software features. The editor provides file operations, editing, undo/redo, clipboard history, snapshot timeline navigation, frequency analysis, an inverted word index, autocomplete, and fast search-and-replace. Each feature is implemented with an explicit underlying structure: Stack, Queue, Doubly Linked List, Hash Map, Max Heap, Trie, and the KMP string-search algorithm. The application is written in Python with a standard-library web server and a modern browser interface.</p>
     </section>
 
     <section id="problem">
       <h2>2. Problem Statement</h2>
-      <p>Text editors must manage dynamic content and history efficiently. A purely naive implementation may re-scan text repeatedly, lose navigation state, or lack useful analysis features. The problem addressed here is to build a small but complete desktop editor where core data structures directly power the feature set, making the relationship between theory and application clear and demonstrable.</p>
+      <p>Text editors must manage dynamic content and history efficiently. A purely naive implementation may re-scan text repeatedly, lose navigation state, or lack useful analysis features. The problem addressed here is to build a small but complete browser-based editor where core data structures directly power the feature set, making the relationship between theory and application clear and demonstrable.</p>
     </section>
 
     <section id="objectives">
       <h2>3. Objectives</h2>
       <ul>
-        <li>Implement a usable desktop editor with open/save/edit capabilities.</li>
+        <li>Implement a usable browser editor with open/save/edit capabilities.</li>
         <li>Use a Stack for undo/redo and a bounded Queue for clipboard history.</li>
         <li>Use a Doubly Linked List as a navigable snapshot timeline.</li>
         <li>Use Hash Maps for frequency analysis and inverted word indexing.</li>
@@ -114,7 +144,7 @@
       <h2>4. System Design</h2>
       <p>The application follows a layered design:</p>
       <div class="grid">
-        <div class="card"><h3>Presentation Layer</h3><p><code>ui/app.py</code> builds a modern Tkinter interface (styled toolbar, sidebar panels, editor workspace, status bar) and delegates work to the document model.</p></div>
+        <div class="card"><h3>Presentation Layer</h3><p><code>web/server.py</code> and <code>web/static/</code> build a modern browser interface (styled toolbar, sidebar panels, editor workspace, status bar) and delegate work to the document model through a small JSON API.</p></div>
         <div class="card"><h3>Application/Model Layer</h3><p><code>editor/document.py</code> owns text state and history structures. It exposes operations like insert, delete, undo, redo, find, replace, and analysis.</p></div>
         <div class="card"><h3>Data Structure Layer</h3><p>Reusable implementations in <code>data_structures/</code> with clear APIs and complexity properties.</p></div>
         <div class="card"><h3>Algorithm Layer</h3><p><code>algorithms/search.py</code> implements KMP search, tracing, LPS construction, and replacement.</p></div>

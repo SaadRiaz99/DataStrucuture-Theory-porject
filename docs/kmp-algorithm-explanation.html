@@ -48,9 +48,38 @@
     .small{color:var(--muted);font-size:.92rem}
     .footer{margin-top:20px;color:var(--muted);text-align:center;font-size:.9rem}
     @media (max-width:700px){nav ul{columns:1}}
+    /* Print-ready formatting */
+    @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+    .doc-actions { position:fixed; top:16px; right:18px; z-index:50; display:flex; gap:8px; }
+    .doc-btn { border:0; border-radius:10px; padding:10px 14px; font:600 13px "Segoe UI",Tahoma,Arial,sans-serif; cursor:pointer; text-decoration:none; box-shadow:0 6px 18px rgba(15,23,42,.16); }
+    .doc-btn.primary { background:#0f172a; color:#fff; }
+    .doc-btn.secondary { background:#fff; color:#0f172a; border:1px solid #cbd5e1; }
+    .doc-btn:hover { filter:brightness(1.08); }
+    @media print {
+      @page { size:A4; margin:18mm 16mm 20mm 16mm; }
+      html, body { background:#fff !important; color:#000 !important; }
+      body { font-size:11pt; line-height:1.5; }
+      .wrap { max-width:none; margin:0; padding:0; }
+      .doc-actions { display:none !important; }
+      .github-top { background:#fff !important; color:#000 !important; border:1px solid #cbd5e1 !important; box-shadow:none !important; }
+      .github-top span { color:#000 !important; }
+      header, .section, nav, .card, table, pre, .note, .warn, .good { box-shadow:none !important; background:#fff !important; }
+      .section, .card, table, pre, .note, .warn, .good { break-inside:avoid; page-break-inside:avoid; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      h2 { font-size:16pt; }
+      h3 { font-size:12pt; }
+      a { color:#000 !important; text-decoration:none; }
+      pre { white-space:pre-wrap; word-break:break-word; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; }
+    }
   </style>
 </head>
 <body>
+  <div class="doc-actions">
+    <button class="doc-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+    <button class="doc-btn primary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
   <div class="wrap">
     <header>
       <h1>KMP Algorithm: How It Works</h1>
@@ -322,16 +351,16 @@ Continue:              a b a b c
           <tr><td><code>find_all()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Find wrapper used by the editor.</td></tr>
           <tr><td><code>replace_text()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Replaces one/all matches using found indices.</td></tr>
           <tr><td><code>explain_kmp()</code></td><td><code>src/datastructureprojecttheory/algorithms/search.py</code></td><td>Generates human-readable explanation of LPS and KMP logic.</td></tr>
-          <tr><td><code>show_kmp_visualizer()</code></td><td><code>src/datastructureprojecttheory/ui/app.py</code></td><td>GUI tool: shows LPS, matches, and trace for current document.</td></tr>
+          <tr><td><code>/api/kmp</code> + web UI</td><td><code>src/datastructureprojecttheory/web/server.py</code></td><td>Web tool: shows LPS, matches, and trace for current document.</td></tr>
         </tbody>
       </table>
 
       <h3>How to see it in the running app</h3>
       <ol>
         <li>Run the app (<code>PYTHONPATH=src python -m datastructureprojecttheory</code>).</li>
-        <li>Type some text in the editor.</li>
-        <li>Open <strong>Tools &gt; KMP Algorithm Visualizer...</strong> (or click <strong>KMP Demo</strong>).</li>
-        <li>Enter a pattern to view the LPS table and step trace, and see matches highlighted.</li>
+        <li>Type some text in the browser editor.</li>
+        <li>Click <strong>KMP Demo</strong> in the toolbar.</li>
+        <li>Enter a pattern to view the LPS table and step trace, and jump to the first match.</li>
       </ol>
 
       <p class="small">This makes the algorithm visible for demonstration/submission, not just used internally.</p>

@@ -50,19 +50,48 @@
     .small { color: var(--muted); font-size: .92rem; }
     footer { text-align: center; color: var(--muted); margin-top: 26px; font-size: .9rem; }
     @media (max-width:700px){ nav ul { columns: 1; } }
+    /* Print-ready formatting */
+    @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+    .doc-actions { position:fixed; top:16px; right:18px; z-index:50; display:flex; gap:8px; }
+    .doc-btn { border:0; border-radius:10px; padding:10px 14px; font:600 13px "Segoe UI",Tahoma,Arial,sans-serif; cursor:pointer; text-decoration:none; box-shadow:0 6px 18px rgba(15,23,42,.16); }
+    .doc-btn.primary { background:#0f172a; color:#fff; }
+    .doc-btn.secondary { background:#fff; color:#0f172a; border:1px solid var(--border); }
+    .doc-btn:hover { filter:brightness(1.08); }
+    @media print {
+      @page { size:A4; margin:18mm 16mm 20mm 16mm; }
+      html, body { background:#fff !important; color:#000 !important; }
+      body { font-size:11pt; line-height:1.5; }
+      .wrap { max-width:none; margin:0; padding:0; }
+      .doc-actions { display:none !important; }
+      .github-top { background:#fff !important; color:#000 !important; border:1px solid #cbd5e1 !important; box-shadow:none !important; }
+      .github-top span { color:#000 !important; }
+      header, section, nav, .card, .info, table, pre, .note { box-shadow:none !important; background:#fff !important; }
+      section, .card, .info, table, pre, .note { break-inside:avoid; page-break-inside:avoid; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      h2 { font-size:16pt; }
+      h3 { font-size:12pt; }
+      a { color:#000 !important; text-decoration:none; }
+      pre { white-space:pre-wrap; word-break:break-word; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; }
+    }
   </style>
 </head>
 <body>
+  <div class="doc-actions">
+    <button class="doc-btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+    <button class="doc-btn primary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
   <div class="wrap">
     <header>
       <a class="github-top" href="https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git" target="_blank" rel="noopener noreferrer">
         GitHub Repository: <span>https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git</span>
       </a>
       <h1>Smart Text Editor</h1>
-      <p class="subtitle">A data-structures-powered desktop text editor built with Python and Tkinter.</p>
+      <p class="subtitle">A data-structures-powered browser text editor built with Python and a modern web UI.</p>
       <div class="meta">
         <span class="pill">Python 3.14+</span>
-        <span class="pill">Tkinter GUI</span>
+        <span class="pill">Web UI</span>
         <span class="pill">Data Structures Project</span>
       </div>
       <div class="info-grid">
@@ -92,8 +121,8 @@
 
     <section id="overview">
       <h2>1. Project Overview</h2>
-      <p><strong>Smart Text Editor</strong> is a desktop text editor developed as a Data Structures theory project. The main goal is to apply standard and advanced data structures and algorithms to real text-editing problems such as undo/redo, clipboard history, document timeline navigation, word analysis, inverted indexing, autocomplete suggestions, and fast text search.</p>
-      <p>The application is written in Python and uses Tkinter for the GUI. The project is organized as a Python package so editor logic and data structures remain separate from the UI.</p>
+      <p><strong>Smart Text Editor</strong> is a browser-based text editor developed as a Data Structures theory project. The main goal is to apply standard and advanced data structures and algorithms to real text-editing problems such as undo/redo, clipboard history, document timeline navigation, word analysis, inverted indexing, autocomplete suggestions, and fast text search.</p>
+      <p>The application is written in Python with a standard-library web server and a modern HTML/CSS/JavaScript interface. The project is organized as a Python package so editor logic and data structures remain separate from the UI.</p>
       <div class="note"><strong>Educational focus:</strong> Each major feature is backed by an explicit data structure implementation (Stack, Queue, Doubly Linked List, Trie, Hash Map, Max Heap) or algorithm (KMP string search).</div>
     </section>
 
@@ -128,7 +157,9 @@
 |       |   |-- frequency_map.py     # Frequency + inverted index
 |       |   `-- max_heap.py          # Top-k ranking
 |       |-- editor/document.py
-|       `-- ui/app.py
+|       |-- web/server.py                # Browser UI + JSON API
+|       |-- web/static/                  # HTML, CSS, JavaScript
+|       `-- ui/app.py                    # Legacy Tkinter UI (kept for reference)
 |-- README.md
 `-- pyproject.toml</code></pre>
     </section>
@@ -168,14 +199,14 @@
       <p>KMP search, trace, LPS builder, find-all, replace, and explanation helpers.</p>
       <h3><code>editor/document.py</code></h3>
       <p>Core logic layer: text state, cursor, stacks, queue, snapshot timeline, analysis, word index, autocomplete, KMP search/replace, and file load/save.</p>
-      <h3><code>ui/app.py</code></h3>
-      <p>Tkinter GUI: menus, toolbar, editor, status bar, tool windows, snapshot navigation, and KMP visualizer.</p>
+      <h3><code>web/server.py</code> and <code>web/static/</code></h3>
+      <p>Browser UI: JSON API server, responsive editor workspace, analytics sidebar, snapshot navigation, and KMP visualizer. The old Tkinter file remains as a legacy reference.</p>
     </section>
 
     <section id="how-to-run">
       <h2>7. How to Run</h2>
       <h3>Requirements</h3>
-      <ul><li>Python 3.14+ with Tkinter</li></ul>
+      <ul><li>Python 3.14+ (standard library only; no Tkinter required)</li></ul>
       <h3>Run as a module</h3>
       <pre><code>$env:PYTHONPATH="src"; python -m datastructureprojecttheory</code></pre>
       <h3>Run with uv</h3>
@@ -187,14 +218,14 @@
       <table>
         <thead><tr><th>Action</th><th>Menu / Shortcut</th><th>What happens</th></tr></thead>
         <tbody>
-          <tr><td>New/Open/Save</td><td>File menu / Ctrl+N, O, S</td><td>Manage files.</td></tr>
-          <tr><td>Undo/Redo</td><td>Edit menu / Ctrl+Z, Y</td><td>Stack-based history.</td></tr>
-          <tr><td>Find/Replace</td><td>Edit menu / Ctrl+F, H</td><td>KMP search and replace.</td></tr>
-          <tr><td>Stats &amp; Top Words</td><td>Tools &gt; Word Frequency</td><td>Hash map + MaxHeap ranking.</td></tr>
-          <tr><td>Autocomplete</td><td>Tools &gt; Autocomplete</td><td>Trie suggestions for a prefix.</td></tr>
-          <tr><td>Word Line Index</td><td>Tools &gt; Word Line Index Lookup</td><td>Hash map inverted index lookup.</td></tr>
-          <tr><td>Snapshots</td><td>Tools &gt; Save/Prev/Next Snapshot</td><td>Doubly linked list timeline.</td></tr>
-          <tr><td>KMP Visualizer</td><td>Tools &gt; KMP Algorithm Visualizer</td><td>LPS + step trace + highlights.</td></tr>
+          <tr><td>New/Open/Save</td><td>Toolbar buttons / Ctrl+N, O, S</td><td>Manage files in the browser.</td></tr>
+          <tr><td>Undo/Redo</td><td>Toolbar buttons / Ctrl+Z, Y</td><td>Stack-based history.</td></tr>
+          <tr><td>Find/Replace</td><td>Toolbar buttons / Ctrl+F, H</td><td>KMP search and replace.</td></tr>
+          <tr><td>Stats &amp; Top Words</td><td>Live sidebar / Top Words button</td><td>Hash map + MaxHeap ranking.</td></tr>
+          <tr><td>Autocomplete</td><td>Autocomplete button</td><td>Trie suggestions for a prefix.</td></tr>
+          <tr><td>Word Line Index</td><td>Word Index button</td><td>Hash map inverted index lookup.</td></tr>
+          <tr><td>Snapshots</td><td>Snapshot Save / Prev / Next buttons</td><td>Doubly linked list timeline.</td></tr>
+          <tr><td>KMP Visualizer</td><td>KMP Demo button</td><td>LPS + step trace + highlights.</td></tr>
         </tbody>
       </table>
     </section>
@@ -222,7 +253,7 @@
       <pre><code>python -m py_compile src/datastructureprojecttheory/data_structures/*.py \
   src/datastructureprojecttheory/algorithms/*.py \
   src/datastructureprojecttheory/editor/document.py \
-  src/datastructureprojecttheory/ui/app.py</code></pre>
+  src/datastructureprojecttheory/web/server.py</code></pre>
     </section>
 
     <section id="limitations">

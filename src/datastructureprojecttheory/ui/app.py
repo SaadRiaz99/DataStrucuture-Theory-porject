@@ -65,8 +65,13 @@ class SmartTextEditorApp:
         tools_menu.add_command(label="Word Frequency...", command=self.show_frequency)
         tools_menu.add_command(label="Autocomplete Suggestion...", command=self.show_autocomplete)
         tools_menu.add_command(label="Clipboard History...", command=self.show_clipboard_history)
-        tools_menu.add_command(label="Snapshot History...", command=self.show_snapshots)
         tools_menu.add_separator()
+        tools_menu.add_command(label="Save Snapshot", command=self.save_snapshot)
+        tools_menu.add_command(label="Snapshot History...", command=self.show_snapshots)
+        tools_menu.add_command(label="Previous Snapshot", command=self.goto_prev_snapshot)
+        tools_menu.add_command(label="Next Snapshot", command=self.goto_next_snapshot)
+        tools_menu.add_separator()
+        tools_menu.add_command(label="Word Line Index Lookup...", command=self.show_word_index)
         tools_menu.add_command(label="KMP Algorithm Visualizer...", command=self.show_kmp_visualizer)
         menubar.add_cascade(label="Tools", menu=tools_menu)
 
@@ -90,6 +95,10 @@ class SmartTextEditorApp:
         ttk.Button(toolbar, text="Find", command=self.open_find_dialog).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="Replace", command=self.open_replace_dialog).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="Stats", command=self.show_frequency).pack(side=tk.LEFT, padx=2)
+        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=6)
+        ttk.Button(toolbar, text="Snap", command=self.save_snapshot).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Snap ◀", command=self.goto_prev_snapshot).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Snap ▶", command=self.goto_next_snapshot).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="KMP Demo", command=self.show_kmp_visualizer).pack(side=tk.LEFT, padx=2)
 
     def _build_editor(self) -> None:
@@ -174,10 +183,13 @@ class SmartTextEditorApp:
         s = self.document.stats()
         name = self.document.file_path.name if self.document.file_path else "Untitled"
         dirty = "*" if self.document.dirty else ""
+        snap_idx = self.document.snapshots.index_of_current() + 1
+        snap_total = len(self.document.snapshots)
         self.status_var.set(
             f"{name}{dirty}  |  Lines: {s.lines}  Words: {s.words}  "
-            f"Chars: {s.characters}  Unique words: {s.unique_words}  "
-            f"Undo: {len(self.document.undo_stack)}  Redo: {len(self.document.redo_stack)}"
+            f"Chars: {s.characters}  Unique: {s.unique_words}  "
+            f"Undo: {len(self.document.undo_stack)}  Redo: {len(self.document.redo_stack)}  "
+            f"Snap: {snap_idx}/{snap_total}"
         )
 
     def _update_title(self) -> None:
@@ -371,7 +383,6 @@ class SmartTextEditorApp:
 
     def choose_font(self) -> None:
         families = sorted(set(tkfont.families()))
-        # Simple picker: ask for family and size.
         family = simpledialog.askstring("Font family", "Font family:", initialvalue=self.text_font.actual("family"), parent=self.root)
         if not family:
             return
@@ -395,7 +406,7 @@ class SmartTextEditorApp:
             f"Unique words: {stats.unique_words}",
             f"Lines: {stats.lines}",
             "",
-            "Top words:",
+            "Top words (ranked via MaxHeap):",
         ]
         if top_words:
             for word, count in top_words:
@@ -412,7 +423,7 @@ class SmartTextEditorApp:
         if not suggestions:
             messagebox.showinfo("Autocomplete", f"No suggestions for '{prefix}'.")
             return
-        messagebox.showinfo("Autocomplete", "Suggestions:\n\n" + "\n".join(suggestions))
+        messagebox.showinfo("Autocomplete", "Suggestions (Trie):\n\n" + "\n".join(suggestions))
 
     def show_clipboard_history(self) -> None:
         items = self.document.clipboard_items()
@@ -423,9 +434,53 @@ class SmartTextEditorApp:
         self._show_info_window("Clipboard History (Queue)", "\n".join(lines))
 
     def show_snapshots(self) -> None:
-        snaps = self.document.snapshot_texts()
-        lines = [f"Snapshot {i + 1}: {len(s)} chars" for i, s in enumerate(snaps)]
-        self._show_info_window("Snapshot History (Doubly Linked List)", "\n".join(lines) or "(none)")
+        snaps = self.document.snapshot_entries()
+        if not snaps:
+            self._show_info_window("Snapshot History (Doubly Linked List)", "(none)")
+            return
+        lines = ["Snapshot timeline (Doubly Linked List):", ""]
+        for s in snaps:
+            marker = " <CURRENT>" if s["is_current"] else ""
+            lines.append(
+                f"{s['index']}. [{s['timestamp']}] {s['label']}  ({s['chars']} chars, {s['words']} words){marker}"
+            )
+        lines.append("")
+        lines.append("Use Tools > Previous/Next Snapshot to navigate the timeline.")
+        self._show_info_window("Snapshot History (Doubly Linked List)", "\n".join(lines))
+
+    def save_snapshot(self) -> None:
+        self.document.save_snapshot("Manual snapshot")
+        self._refresh_status()
+        messagebox.showinfo("Snapshot", "Snapshot saved to the doubly linked list timeline.")
+
+    def goto_prev_snapshot(self) -> None:
+        if self.document.go_to_previous_snapshot():
+            self._set_text_widget(self.document.text)
+        else:
+            messagebox.showinfo("Snapshots", "No previous snapshot.")
+
+    def goto_next_snapshot(self) -> None:
+        if self.document.go_to_next_snapshot():
+            self._set_text_widget(self.document.text)
+        else:
+            messagebox.showinfo("Snapshots", "No next snapshot.")
+
+    def show_word_index(self) -> None:
+        word = simpledialog.askstring("Word Line Index", "Enter a word to locate:", parent=self.root)
+        if not word:
+            return
+        word = word.strip()
+        lines = self.document.lines_for_word(word)
+        if not lines:
+            messagebox.showinfo("Word Line Index", f"'{word}' was not found in the inverted index.")
+            return
+        preview = ", ".join(str(n) for n in lines[:50])
+        more = "" if len(lines) <= 50 else f" ... (+{len(lines) - 50} more)"
+        messagebox.showinfo(
+            "Word Line Index (Hash Map)",
+            f"Word: {word.lower()}\nAppears on line(s): {preview}{more}\n\n"
+            "This lookup uses the hash-map inverted index (word -> line numbers).",
+        )
 
     def show_kmp_visualizer(self) -> None:
         """Show a step-by-step KMP explanation for a pattern and the current document."""
@@ -484,8 +539,9 @@ class SmartTextEditorApp:
             "Data structures used:\n"
             "- Stack: undo/redo\n"
             "- Queue: clipboard history\n"
-            "- Doubly linked list: snapshot navigation\n"
-            "- Hash map: word/character frequency\n"
+            "- Doubly linked list: snapshot timeline navigation\n"
+            "- Hash map: word/character frequency + inverted word index\n"
+            "- Max heap: top-k word ranking\n"
             "- Trie: prefix suggestions\n"
             "- KMP: find/replace search\n\n"
             "Tip: Use Tools > KMP Algorithm Visualizer to see how KMP works.",
@@ -495,7 +551,7 @@ class SmartTextEditorApp:
         win = tk.Toplevel(self.root)
         win.title(title)
         win.transient(self.root)
-        win.geometry("520x420")
+        win.geometry("700x480")
         text = tk.Text(win, wrap=tk.WORD, padx=8, pady=8)
         text.insert("1.0", content)
         text.configure(state=tk.DISABLED)

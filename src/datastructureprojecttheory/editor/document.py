@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
+from time import strftime
 
 from datastructureprojecttheory.algorithms.search import find_all, replace_text
 from datastructureprojecttheory.data_structures import (
@@ -17,10 +18,12 @@ from datastructureprojecttheory.data_structures import (
 
 @dataclass
 class EditorState:
-    """A snapshot of the document used for undo/redo."""
+    """A snapshot of the document used for undo/redo and timeline navigation."""
 
     text: str
     cursor_index: int = 0
+    label: str = ""
+    timestamp: str = ""
 
 
 @dataclass
@@ -46,8 +49,9 @@ class EditorDocument:
 
     - Stack: undo/redo history
     - Queue: clipboard history (bounded)
-    - Doubly linked list: navigation through saved snapshots
-    - Hash map (FrequencyMap): word/character frequency analysis
+    - Doubly linked list: snapshot timeline with prev/next navigation
+    - Hash map (FrequencyMap): word/character frequency + inverted index
+    - MaxHeap (inside FrequencyMap): top-k word/character ranking
     - Trie: prefix suggestions from document words
     """
 
@@ -65,7 +69,7 @@ class EditorDocument:
         self.word_trie: Trie = Trie()
 
         # Seed with initial state and analysis.
-        self.snapshots.append(EditorState(self._text, self._cursor_index))
+        self.snapshots.append(self._make_state("Initial"))
         self._refresh_analysis()
 
     # ------------------------------------------------------------------
@@ -101,7 +105,7 @@ class EditorDocument:
             return
 
         if record_history:
-            self.undo_stack.push(EditorState(self._text, self._cursor_index))
+            self.undo_stack.push(EditorState(self._text, self._cursor_index, "edit", _now()))
             self.redo_stack.clear()
 
         self._text = new_text
@@ -153,7 +157,7 @@ class EditorDocument:
         """Undo the last edit. Returns True if an undo was performed."""
         if not self.can_undo():
             return False
-        self.redo_stack.push(EditorState(self._text, self._cursor_index))
+        self.redo_stack.push(EditorState(self._text, self._cursor_index, "redo-point", _now()))
         state = self.undo_stack.pop()
         self._restore_state(state)
         return True
@@ -162,7 +166,7 @@ class EditorDocument:
         """Redo the last undone edit. Returns True if a redo was performed."""
         if not self.can_redo():
             return False
-        self.undo_stack.push(EditorState(self._text, self._cursor_index))
+        self.undo_stack.push(EditorState(self._text, self._cursor_index, "undo-point", _now()))
         state = self.redo_stack.pop()
         self._restore_state(state)
         return True
@@ -191,14 +195,76 @@ class EditorDocument:
         return self.clipboard_history.items()
 
     # ------------------------------------------------------------------
-    # Snapshots (Doubly linked list)
+    # Snapshots (Doubly linked list with cursor navigation)
     # ------------------------------------------------------------------
-    def save_snapshot(self) -> None:
-        """Append the current state as a navigation snapshot."""
-        self.snapshots.append(EditorState(self._text, self._cursor_index))
+    def save_snapshot(self, label: str = "Manual snapshot") -> None:
+        """Append the current state as a navigation snapshot.
+
+        If the user navigated back in the snapshot timeline, saving a new
+        snapshot truncates the forward branch (timeline branching behavior).
+        """
+        if self.snapshots.current is not None and self.snapshots.has_next():
+            self.snapshots.truncate_after_current()
+        self.snapshots.append(self._make_state(label))
 
     def snapshot_texts(self) -> list[str]:
         return [state.text for state in self.snapshots.forward()]
+
+    def snapshot_entries(self) -> list[dict[str, object]]:
+        entries: list[dict[str, object]] = []
+        node = self.snapshots.head
+        idx = 0
+        while node is not None:
+            state = node.value
+            entries.append(
+                {
+                    "index": idx + 1,
+                    "label": state.label or "Snapshot",
+                    "timestamp": state.timestamp,
+                    "chars": len(state.text),
+                    "words": len(state.text.split()),
+                    "is_current": node is self.snapshots.current,
+                }
+            )
+            node = node.next
+            idx += 1
+        return entries
+
+    def can_snapshot_prev(self) -> bool:
+        return self.snapshots.has_prev()
+
+    def can_snapshot_next(self) -> bool:
+        return self.snapshots.has_next()
+
+    def go_to_previous_snapshot(self) -> bool:
+        state = self.snapshots.move_prev()
+        if state is None:
+            return False
+        self._apply_snapshot_state(state)
+        return True
+
+    def go_to_next_snapshot(self) -> bool:
+        state = self.snapshots.move_next()
+        if state is None:
+            return False
+        self._apply_snapshot_state(state)
+        return True
+
+    def go_to_latest_snapshot(self) -> bool:
+        state = self.snapshots.move_to_tail()
+        if state is None:
+            return False
+        self._apply_snapshot_state(state)
+        return True
+
+    def _apply_snapshot_state(self, state: EditorState) -> None:
+        self._text = state.text
+        self._cursor_index = max(0, min(state.cursor_index, len(self._text)))
+        # Loading a snapshot is a navigation action; mark dirty so user can decide to save.
+        self._dirty = True
+        self.undo_stack.clear()
+        self.redo_stack.clear()
+        self._refresh_analysis()
 
     # ------------------------------------------------------------------
     # Search / replace (KMP)
@@ -228,7 +294,7 @@ class EditorDocument:
         return n
 
     # ------------------------------------------------------------------
-    # Analysis (Hash map + Trie)
+    # Analysis (Hash map + MaxHeap + Trie + inverted index)
     # ------------------------------------------------------------------
     def _refresh_analysis(self) -> None:
         self.frequency_map.analyze(self._text)
@@ -247,6 +313,10 @@ class EditorDocument:
         if not prefix:
             return [w for w, _ in self.frequency_map.top_words(limit)]
         return self.word_trie.suggestions(prefix, limit=limit)
+
+    def lines_for_word(self, word: str) -> list[int]:
+        """Return line numbers where a word appears (uses inverted index hash map)."""
+        return self.frequency_map.lines_for_word(word)
 
     def stats(self) -> DocumentStats:
         text = self._text
@@ -273,7 +343,7 @@ class EditorDocument:
         self.undo_stack.clear()
         self.redo_stack.clear()
         self.snapshots = DoublyLinkedList()
-        self.snapshots.append(EditorState(self._text, self._cursor_index))
+        self.snapshots.append(self._make_state(f"Loaded: {file_path.name}"))
         self._refresh_analysis()
 
     def save_to_file(self, path: str | Path | None = None) -> Path:
@@ -283,7 +353,7 @@ class EditorDocument:
         target.write_text(self._text, encoding="utf-8")
         self.file_path = target
         self._dirty = False
-        self.save_snapshot()
+        self.save_snapshot(f"Saved: {target.name}")
         return target
 
     def new(self) -> None:
@@ -296,5 +366,15 @@ class EditorDocument:
         self.redo_stack.clear()
         self.clipboard_history.clear()
         self.snapshots = DoublyLinkedList()
-        self.snapshots.append(EditorState(self._text, self._cursor_index))
+        self.snapshots.append(self._make_state("Initial"))
         self._refresh_analysis()
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def _make_state(self, label: str) -> EditorState:
+        return EditorState(self._text, self._cursor_index, label, _now())
+
+
+def _now() -> str:
+    return strftime("%H:%M:%S")

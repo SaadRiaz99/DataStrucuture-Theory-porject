@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Text Editor - Web UI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ST</div>
+        <div>
+          <h1>Smart Text Editor</h1>
+          <p>Data Structures Theory Project</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="student-chip">Student: <strong>Saad Bin Riaz</strong></span>
+        <a class="github-link" id="githubLink" href="https://github.com/SaadRiaz99/DataStrucuture-Theory-porject.git" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="side-group">
+          <h2>Workspace</h2>
+          <button class="side-btn" data-action="new"><span>New</span><small>Ctrl+N</small></button>
+          <button class="side-btn" data-action="open"><span>Open</span><small>Ctrl+O</small></button>
+          <button class="side-btn" data-action="save"><span>Save</span><small>Ctrl+S</small></button>
+          <button class="side-btn" data-action="download"><span>Download .txt</span><small>Browser</small></button>
+        </div>
+
+        <div class="side-group">
+          <h2>Data Structure Tools</h2>
+          <button class="side-btn" data-action="undo"><span>Undo</span><small>Stack</small></button>
+          <button class="side-btn" data-action="redo"><span>Redo</span><small>Stack</small></button>
+          <button class="side-btn" data-action="find"><span>Find</span><small>KMP</small></button>
+          <button class="side-btn" data-action="replace"><span>Replace</span><small>KMP</small></button>
+          <button class="side-btn" data-action="autocomplete"><span>Autocomplete</span><small>Trie</small></button>
+          <button class="side-btn" data-action="word-index"><span>Word Index</span><small>Hash Map</small></button>
+          <button class="side-btn" data-action="clipboard"><span>Clipboard</span><small>Queue</small></button>
+          <button class="side-btn" data-action="kmp"><span>KMP Demo</span><small>Visualizer</small></button>
+        </div>
+
+        <div class="project-card">
+          <h3>Project Info</h3>
+          <p><span>Name</span> Saad Bin Riaz</p>
+          <p><span>ID</span> ____________________</p>
+          <p><span>Instructor</span> ____________________</p>
+          <p><span>Repo</span> <a id="sideGithub" href="#" target="_blank" rel="noopener noreferrer">GitHub link</a></p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="toolbar">
+          <div class="file-pill" id="filePill">Untitled</div>
+          <div class="toolbar-actions">
+            <button class="tool-btn" data-action="new">New</button>
+            <button class="tool-btn" data-action="open">Open</button>
+            <button class="tool-btn primary" data-action="save">Save</button>
+            <button class="tool-btn" data-action="undo">Undo</button>
+            <button class="tool-btn" data-action="redo">Redo</button>
+            <button class="tool-btn" data-action="find">Find</button>
+            <button class="tool-btn" data-action="replace">Replace</button>
+            <button class="tool-btn" data-action="snapshot">Snap</button>
+            <button class="tool-btn" data-action="snapshot-prev">◀ Prev</button>
+            <button class="tool-btn" data-action="snapshot-next">Next ▶</button>
+          </div>
+        </div>
+
+        <section class="editor-card">
+          <div class="editor-header">
+            <span>Document Workspace</span>
+            <span class="dirty-pill" id="dirtyPill">Saved</span>
+          </div>
+          <div class="editor-wrap">
+            <textarea id="editor" spellcheck="false" placeholder="Start typing your document here..."></textarea>
+          </div>
+          <div class="editor-footer">
+            <span id="cursorInfo">Ln 1, Col 1</span>
+            <span id="selectionInfo">0 characters selected</span>
+          </div>
+        </section>
+      </main>
+
+      <aside class="insights">
+        <section class="panel">
+          <h2>Live Statistics</h2>
+          <div class="stat-grid">
+            <div class="stat"><span>Words</span><strong id="statWords">0</strong></div>
+            <div class="stat"><span>Characters</span><strong id="statChars">0</strong></div>
+            <div class="stat"><span>Lines</span><strong id="statLines">0</strong></div>
+            <div class="stat"><span>Unique</span><strong id="statUnique">0</strong></div>
+            <div class="stat"><span>Undo</span><strong id="statUndo">0</strong></div>
+            <div class="stat"><span>Redo</span><strong id="statRedo">0</strong></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Top Words <small>Max Heap</small></h2>
+          <ol class="top-words" id="topWords"><li class="empty">No words yet</li></ol>
+        </section>
+
+        <section class="panel">
+          <h2>DS Feature Map</h2>
+          <ul class="feature-map">
+            <li><span>Undo / Redo</span><b>Stack</b></li>
+            <li><span>Clipboard history</span><b>Queue</b></li>
+            <li><span>Snapshot timeline</span><b>Doubly Linked List</b></li>
+            <li><span>Word frequency</span><b>Hash Map</b></li>
+            <li><span>Word line index</span><b>Inverted Index</b></li>
+            <li><span>Top-k ranking</span><b>Max Heap</b></li>
+            <li><span>Autocomplete</span><b>Trie</b></li>
+            <li><span>Find / Replace</span><b>KMP</b></li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>Snapshot Timeline <small>Doubly Linked List</small></h2>
+          <div class="snapshot-list" id="snapshotList"></div>
+          <button class="wide-btn" data-action="snapshot">Save Snapshot</button>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <span id="statusText">Ready</span>
+      <span>Smart Text Editor &bull; Web UI</span>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Dialog</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

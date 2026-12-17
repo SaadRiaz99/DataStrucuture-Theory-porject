@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Text Editor - Project Report</title>
+  <style>
+    :root { --ink:#172033; --muted:#5b6472; --accent:#2563eb; --soft:#e8f0ff; --border:#dbe3ee; --paper:#ffffff; --bg:#f5f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; line-height:1.7; color:var(--ink); background:linear-gradient(180deg,#eaf1ff 0%,var(--bg) 220px); }
+    .wrap { max-width:1000px; margin:0 auto; padding:34px 20px 60px; }
+    .cover { background:var(--paper); border:1px solid var(--border); border-radius:16px; padding:46px 38px; text-align:center; box-shadow:0 8px 24px rgba(31,41,55,.07); margin-bottom:20px; }
+    .kicker { color:var(--accent); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
+    h1 { margin:10px 0 8px; font-size:2.3rem; color:#0f172a; }
+    h2 { margin:0 0 12px; font-size:1.45rem; color:#0f172a; border-bottom:2px solid var(--soft); padding-bottom:8px; }
+    h3 { margin:18px 0 8px; color:#1e3a5f; }
+    .subtitle { color:var(--muted); font-size:1.08rem; margin:0; }
+    .meta { margin-top:22px; display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+    .pill { background:var(--soft); color:#1d4ed8; border:1px solid #d6e4ff; padding:5px 12px; border-radius:999px; font-size:.86rem; }
+    section { background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:24px 28px; margin-bottom:18px; box-shadow:0 2px 8px rgba(31,41,55,.04); }
+    p { margin:10px 0; }
+    ul, ol { padding-left:22px; }
+    li { margin:6px 0; }
+    code { background:#f1f5f9; padding:2px 6px; border-radius:4px; font-family:Consolas,"Courier New",monospace; font-size:.92em; }
+    pre { background:#111827; color:#e5e7eb; padding:14px 16px; border-radius:8px; overflow:auto; line-height:1.5; }
+    pre code { background:transparent; padding:0; color:inherit; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; font-size:.94rem; }
+    th, td { text-align:left; padding:10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:#f8fafc; color:#334155; }
+    .note { background:#f8fbff; border-left:4px solid var(--accent); padding:10px 14px; border-radius:4px; margin:12px 0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+    .card { border:1px solid var(--border); border-radius:10px; padding:14px 16px; background:#fbfdff; }
+    .card h3 { margin-top:0; }
+    .small { color:var(--muted); font-size:.9rem; }
+    nav { background:var(--paper); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:18px; }
+    nav ol { columns:2; column-gap:34px; margin:6px 0 0; }
+    nav a { color:var(--accent); text-decoration:none; }
+    nav a:hover { text-decoration:underline; }
+    .footer { text-align:center; color:var(--muted); font-size:.9rem; margin-top:24px; }
+    @media (max-width:700px){ nav ol { columns:1; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="cover">
+      <div class="kicker">Data Structures Theory Project</div>
+      <h1>Smart Text Editor</h1>
+      <p class="subtitle">Design, Implementation, and Analysis of a Data-Structure-Powered Desktop Editor</p>
+      <div class="meta">
+        <span class="pill">Python 3.14+</span>
+        <span class="pill">Tkinter GUI</span>
+        <span class="pill">Stacks, Queues, Lists, Trie, Hash Map, Heap, KMP</span>
+        <span class="pill">Saad Bin Riaz</span>
+      </div>
+    </header>
+
+    <nav>
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#problem">Problem Statement</a></li>
+        <li><a href="#objectives">Objectives</a></li>
+        <li><a href="#design">System Design</a></li>
+        <li><a href="#ds">Data Structures Used</a></li>
+        <li><a href="#algo">Algorithms</a></li>
+        <li><a href="#implementation">Implementation Details</a></li>
+        <li><a href="#complexity">Complexity Analysis</a></li>
+        <li><a href="#results">Results &amp; Discussion</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+      </ol>
+    </nav>
+
+    <section id="abstract">
+      <h2>1. Abstract</h2>
+      <p>This project presents a Smart Text Editor that demonstrates how data structures and algorithms can support practical software features. The editor provides file operations, editing, undo/redo, clipboard history, snapshot timeline navigation, frequency analysis, an inverted word index, autocomplete, and fast search-and-replace. Each feature is implemented with an explicit underlying structure: Stack, Queue, Doubly Linked List, Hash Map, Max Heap, Trie, and the KMP string-search algorithm. The application is written in Python with a Tkinter interface.</p>
+    </section>
+
+    <section id="problem">
+      <h2>2. Problem Statement</h2>
+      <p>Text editors must manage dynamic content and history efficiently. A purely naive implementation may re-scan text repeatedly, lose navigation state, or lack useful analysis features. The problem addressed here is to build a small but complete desktop editor where core data structures directly power the feature set, making the relationship between theory and application clear and demonstrable.</p>
+    </section>
+
+    <section id="objectives">
+      <h2>3. Objectives</h2>
+      <ul>
+        <li>Implement a usable desktop editor with open/save/edit capabilities.</li>
+        <li>Use a Stack for undo/redo and a bounded Queue for clipboard history.</li>
+        <li>Use a Doubly Linked List as a navigable snapshot timeline.</li>
+        <li>Use Hash Maps for frequency analysis and inverted word indexing.</li>
+        <li>Use a Max Heap for top-k word ranking.</li>
+        <li>Use a Trie for prefix-based autocomplete.</li>
+        <li>Use KMP for efficient find/replace and provide a visualizer.</li>
+        <li>Document the system with HTML documentation and a KMP explanation.</li>
+      </ul>
+    </section>
+
+    <section id="design">
+      <h2>4. System Design</h2>
+      <p>The application follows a layered design:</p>
+      <div class="grid">
+        <div class="card"><h3>Presentation Layer</h3><p><code>ui/app.py</code> builds Tkinter menus, toolbar, editor area, status bar, and tool dialogs. It delegates work to the document model.</p></div>
+        <div class="card"><h3>Application/Model Layer</h3><p><code>editor/document.py</code> owns text state and history structures. It exposes operations like insert, delete, undo, redo, find, replace, and analysis.</p></div>
+        <div class="card"><h3>Data Structure Layer</h3><p>Reusable implementations in <code>data_structures/</code> with clear APIs and complexity properties.</p></div>
+        <div class="card"><h3>Algorithm Layer</h3><p><code>algorithms/search.py</code> implements KMP search, tracing, LPS construction, and replacement.</p></div>
+      </div>
+      <div class="note"><strong>Key design choice:</strong> The editor keeps full-text snapshots for undo/redo and timeline navigation. This favors simplicity and reliability for a teaching project, while still clearly demonstrating the structures.</div>
+    </section>
+
+    <section id="ds">
+      <h2>5. Data Structures Used</h2>
+      <table>
+        <thead><tr><th>Structure</th><th>Role in Editor</th><th>Key operations</th></tr></thead>
+        <tbody>
+          <tr><td>Stack</td><td>Undo and redo stacks store document states.</td><td>push/pop/peek O(1)</td></tr>
+          <tr><td>Queue</td><td>Bounded clipboard history of copied/cut text.</td><td>enqueue/dequeue O(1)</td></tr>
+          <tr><td>Doubly Linked List</td><td>Snapshot timeline with current pointer, previous/next navigation, and branch truncation.</td><td>append/move/remove O(1)</td></tr>
+          <tr><td>Hash Map</td><td>Word counts, character counts, and inverted word-to-lines index.</td><td>insert/lookup O(1) avg</td></tr>
+          <tr><td>Max Heap</td><td>Rank words/characters by frequency for top-k display.</td><td>push/pop O(log n)</td></tr>
+          <tr><td>Trie</td><td>Prefix autocomplete from words in the current document, sorted by frequency.</td><td>insert/search O(L)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="algo">
+      <h2>6. Algorithms</h2>
+      <h3>6.1 KMP Search</h3>
+      <p>KMP preprocesses the pattern into an LPS array. During search, the text pointer <code>i</code> never moves backward, giving O(N + M) time. It is used by Find, Replace, and the KMP visualizer.</p>
+      <pre><code>LPS[i] = length of longest proper prefix of pattern[0..i]
+         that is also a suffix of pattern[0..i]
+
+On mismatch with j &gt; 0: j = LPS[j-1]
+On mismatch with j == 0: i++</code></pre>
+      <h3>6.2 Top-k Ranking</h3>
+      <p>Instead of repeatedly sorting all words, a max heap orders word frequencies and pops only the top k items: O(k log n).</p>
+      <h3>6.3 Inverted Index Construction</h3>
+      <p>Each line is tokenized once. A hash map maps each lowercase word to the sorted list of lines where it appears, avoiding repeated full-text scans for later lookups.</p>
+    </section>
+
+    <section id="implementation">
+      <h2>7. Implementation Details</h2>
+      <ul>
+        <li><code>EditorDocument</code> synchronizes UI text changes with analysis structures.</li>
+        <li><code>set_text()</code> records undo history and refreshes frequency map, inverted index, and trie.</li>
+        <li><code>save_snapshot()</code> adds a labeled/timestamped state; navigating and then saving truncates the forward branch.</li>
+        <li><code>FrequencyMap.top_words()</code> uses <code>MaxHeap.from_counts()</code> for ranking.</li>
+        <li><code>Trie.suggestions()</code> returns frequency-sorted prefix matches.</li>
+        <li>The UI exposes tools for stats, autocomplete, clipboard history, snapshot navigation, word index lookup, and KMP visualization.</li>
+      </ul>
+    </section>
+
+    <section id="complexity">
+      <h2>8. Complexity Analysis</h2>
+      <table>
+        <thead><tr><th>Operation</th><th>Time</th><th>Space</th></tr></thead>
+        <tbody>
+          <tr><td>Stack push/pop/peek</td><td>O(1)</td><td>O(n)</td></tr>
+          <tr><td>Queue enqueue/dequeue</td><td>O(1)</td><td>O(n)</td></tr>
+          <tr><td>Doubly linked list append/move</td><td>O(1)</td><td>O(n)</td></tr>
+          <tr><td>Frequency/index insert &amp; lookup</td><td>O(1) avg</td><td>O(V + T)</td></tr>
+          <tr><td>Max heap push/pop</td><td>O(log n)</td><td>O(n)</td></tr>
+          <tr><td>Trie insert/search/prefix</td><td>O(L)</td><td>O(total characters)</td></tr>
+          <tr><td>KMP search</td><td>O(N + M)</td><td>O(M)</td></tr>
+        </tbody>
+      </table>
+      <p class="small">V = unique words, T = total tokens, L = word/prefix length, N = text length, M = pattern length.</p>
+    </section>
+
+    <section id="results">
+      <h2>9. Results &amp; Discussion</h2>
+      <p>The completed application supports all planned features. Smoke tests confirmed:</p>
+      <ul>
+        <li>Statistics and top-word ranking produce expected values.</li>
+        <li>Inverted index correctly reports word line numbers.</li>
+        <li>Undo/redo restores and reapplies edits.</li>
+        <li>Snapshot prev/next navigation changes document state correctly.</li>
+        <li>KMP find/replace works case-insensitively and reports matches.</li>
+        <li>All Python modules compile successfully.</li>
+      </ul>
+      <p>The project shows that data structure choice directly affects editor capabilities: stacks enable history, lists enable timelines, hash maps enable indexing, heaps enable ranking, tries enable autocomplete, and KMP enables linear-time search.</p>
+    </section>
+
+    <section id="conclusion">
+      <h2>10. Conclusion</h2>
+      <p>The Smart Text Editor successfully applies both core and advanced data structures to a practical desktop application. It provides a clear educational demonstration of theoretical concepts and their implementation. Future work may include command-based undo/redo, external dictionary support for autocomplete, automated unit tests, and packaging as a standalone executable.</p>
+      <p class="small">Related documents: <a href="documentation.html">Project Documentation</a> and <a href="kmp-algorithm-explanation.html">KMP Algorithm Explanation</a>.</p>
+    </section>
+
+    <div class="footer">Smart Text Editor &mdash; Project Report &mdash; Saad Bin Riaz</div>
+  </div>
+</body>
+</html>

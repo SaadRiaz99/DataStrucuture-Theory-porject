@@ -1,7 +1,7 @@
 [project]
 name = "datastructureprojecttheory"
 version = "0.1.0"
-description = "A data-structures-powered desktop text editor with history, analytics, autocomplete, snapshot navigation, and KMP search"
+description = "A data-structures-powered browser text editor with history, analytics, autocomplete, snapshot navigation, and KMP search"
 readme = "README.md"
 authors = [
     { name = "Saad Bin Riaz", email = "malik.saad.riaz.96@gmail.com" }

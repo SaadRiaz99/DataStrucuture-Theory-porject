@@ -1,11 +1,12 @@
 ﻿"""Smart Text Editor package.
 
-A data-structures-powered desktop text editor built with Python and Tkinter.
+A data-structures-powered browser text editor built with Python and a modern
+HTML/CSS/JavaScript web UI. The legacy Tkinter UI remains available in
+``ui/app.py`` for reference.
 """
 
 from .editor.document import DocumentStats, EditorDocument, EditorState
-from .ui.app import run
-
+from .web.server import run
 
 def main() -> None:
     """Entry point for the `datastructureprojecttheory` console script."""
